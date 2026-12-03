@@ -2153,9 +2153,14 @@ async function hoGapLoad(force, auto){
   // by itself only for a single day (one JST pass); longer periods wait until the tile is chosen
   if (auto && days > 1) { HO.gap = { key }; renderHo(); return; }
   HO.gap = { key, loading: true, data: HO.gap && HO.gap.key === key ? HO.gap.data : null }; renderHo();
-  try { const d = await run('hoUnscanned', S.pin, r.from, r.to, !!force); if (HO.gap.key === key) HO.gap = { key, data: d }; }
+  let again = false;
+  try {
+    const d = await run('hoUnscanned', S.pin, r.from, r.to, !!force);
+    if (HO.gap.key === key) { HO.gap = { key, data: d }; again = d.stale && !force; } // 3 ธ.ค.: kept result shown now, fresh one asked next
+  }
   catch (e) { if (HO.gap.key === key) HO.gap = { key, err: errMsg(e), data: HO.gap.data }; }
   renderHo();
+  if (again) hoGapLoad(true);
 }
 // JST orders after the courier / sales-channel / search filters of the report
 function hoGapRows(){
@@ -2767,7 +2772,7 @@ async function refresh(force){
     if (!S.me) return;
     if (hoOnly()) { S.ready = true; return; } // no counting rounds for this role
     // every 6th poll (~48 s) reloads everything, so rows edited by hand in the sheet still show up
-    const rev = force || ++polls % 6 === 0 ? '' : (S.rev || '');
+    const rev = force || ++polls % 40 === 0 ? '' : (S.rev || ''); // full reload ~every 5 min (catches rows edited by hand in the sheet)
     const data = await run('getCounts', S.roundId || '', S.pin, rev);
     if (applyCounts(data)) { busy = false; return await refresh(true); }
   } catch (e) {
@@ -2778,12 +2783,16 @@ async function refresh(force){
 }
 async function loadProducts(){
   if (!S.me) return;
-  try { setProducts(await run('getProducts', S.pin)); render(); } catch (e) { if (e.message === 'AUTH_REQUIRED') authLost(); }
+  try {
+    const r = await run('getProducts', S.pin, S.prodRev || '');
+    if (Array.isArray(r)) { setProducts(r); render(); } // server before 2026-12-03.2 sends the whole list every time
+    else { if (!r.same) { setProducts(r.list); render(); } S.prodRev = r.rev; } // 3 ธ.ค.: unchanged list = nothing sent
+  } catch (e) { if (e.message === 'AUTH_REQUIRED') authLost(); }
 }
 // 23 พ.ย.: a phone that keeps the app open (or added to the home screen) went on using an old copy of this page after an update.
 // The page now looks at the published copy every few minutes; a newer build → reload when nobody is in the middle of something,
 // otherwise a bar at the top to tap.
-const PAGE_BUILD = '2026-11-24.1';
+const PAGE_BUILD = '2026-12-03.1';
 let newBuild = '';
 async function checkPageBuild(){
   if (IN_GAS || location.protocol === 'file:') return;
@@ -2826,7 +2835,7 @@ async function boot(){
 let timersOn = false;
 async function startApp(init){
   S.me = init.me; S.version = init.version || S.version; S.productSync = init.productSync || null;
-  setProducts(init.products);
+  setProducts(init.products); S.prodRev = init.productsRev || '';
   const lg = $('#login'); if (lg) lg.remove();
   document.body.classList.remove('locked');
   renderMe(); renderWho();
