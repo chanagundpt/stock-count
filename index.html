@@ -330,6 +330,42 @@ button.ho-start,#hoClose{width:100%;white-space:normal;line-height:1.35}
 .ho-fgrid .field span{font-size:12px;font-weight:600;color:var(--muted)}
 .ho-filters select,.ho-filters input[type=search]{width:100%;font:inherit;font-size:15px;padding:9px 10px;border:1.5px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--ink)}
 @media (max-width:420px){.ho-kpis{grid-template-columns:repeat(3,1fr)}.ho-kpis .kpi .v{font-size:18px}}
+/* ===== Motion (มาตรฐานอนิเมชัน 4 ธ.ค.): only how things move — colours and layout stay as they were =====
+   Sliding highlight: each group of choices (bottom menu, filter switches, courier chips, report tiles) gets one .mo-pill
+   behind the chosen item; the item's own fill moves onto the pill so it can slide from the old choice to the new one. */
+.mo-glide{position:relative}
+.mo-glide > button,.mo-glide > .kpi{position:relative;z-index:1}
+.mo-pill{position:absolute;left:0;top:0;z-index:0;pointer-events:none}
+.seg.mo-glide > button[aria-pressed=true]{background:transparent}
+.seg > .mo-pill{background:var(--accent)}
+nav.tabs .in > .mo-pill{background:var(--accent-soft);border-radius:12px}
+.chips.mo-glide > .chip{background:transparent}
+.chips > .mo-pill{background:var(--accent);border-radius:99px}
+.kpis.mo-glide > .kpi[aria-pressed=true]{outline:none}
+.kpis > .mo-pill{z-index:2;border-radius:10px;box-shadow:inset 0 0 0 2px var(--accent)}
+/* controls that sit in one row share one height: 42px on computers, 44px on phones (the big scan / qty / EXP boxes keep their size) */
+.toolbar > input,.toolbar > .seg,.toolbar > button.ghost,.seg.ho-tabs,.ho-filters > .seg,.ho-filters > input[type=search],.ho-range input,.ho-fgrid select,
+.grid2:not(.keep) > .field > input,.modal-body .grid2 input{height:42px}
+@media (max-width:600px){.toolbar > input,.toolbar > .seg,.toolbar > button.ghost,.seg.ho-tabs,.ho-filters > .seg,.ho-filters > input[type=search],.ho-range input,.ho-fgrid select,
+.grid2:not(.keep) > .field > input,.modal-body .grid2 input{height:44px}}
+.toolbar > input,.ho-filters > input[type=search],.ho-range input,.ho-fgrid select,.grid2:not(.keep) > .field > input,.modal-body .grid2 input{padding-block:0}
+/* labels of fields side by side: one line each, so the boxes under them line up */
+.grid2 > .field > label:not(.check),.ho-range .field > span,.ho-fgrid .field > span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (prefers-reduced-motion:no-preference){
+  .mo-pill.go{transition:transform .9s cubic-bezier(.16,1,.3,1),width .9s cubic-bezier(.16,1,.3,1),height .9s cubic-bezier(.16,1,.3,1);will-change:transform}
+  .mo-glide > button,.mo-glide > .chip{transition:color .6s ease}
+  /* page / tab change: blocks rise and fade in one after another */
+  @keyframes mo-rise{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
+  .mo-rv{animation:mo-rise .8s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--mo-i,0) * 55ms)}
+  /* something pushed by a switch slides to its new place (FLIP); something new fades in */
+  .mo-flip{transition:transform .9s cubic-bezier(.16,1,.3,1)}
+  @keyframes mo-fade{from{opacity:0}to{opacity:1}}
+  .mo-in{animation:mo-fade .5s ease both}
+  /* pop-ups: the dim backdrop fades in, the box rises a little (translate only: the signature pad measures its size on open) */
+  @keyframes mo-up{from{opacity:0;transform:translate3d(0,18px,0)}to{opacity:1;transform:none}}
+  .modal,.dlg:not([hidden]){animation:mo-fade .28s ease both}
+  .modal > .modal-card,.dlg:not([hidden]) > .card{animation:mo-up .5s cubic-bezier(.22,1,.36,1) both}
+}
 </style>
 </head>
 <body>
@@ -2821,7 +2857,7 @@ async function loadProducts(){
 // 23 พ.ย.: a phone that keeps the app open (or added to the home screen) went on using an old copy of this page after an update.
 // The page now looks at the published copy every few minutes; a newer build → reload when nobody is in the middle of something,
 // otherwise a bar at the top to tap.
-const PAGE_BUILD = '2026-12-04.1';
+const PAGE_BUILD = '2026-12-04.2';
 let newBuild = '';
 async function checkPageBuild(){
   if (IN_GAS || location.protocol === 'file:') return;
@@ -2941,6 +2977,164 @@ document.addEventListener('visibilitychange', () => { wake(); if (document.visib
 window.addEventListener('pagehide', bootSave);
 
 boot();
+})();
+</script>
+<script>
+// ---------- motion layer (มาตรฐานอนิเมชัน 4 ธ.ค.) — only how things arrive and move; it never changes data or what is shown ----------
+// - sliding highlight in every group of choices: moves from the old choice to the new one (in place or after a redraw)
+// - blocks rise in one after another when the user changes page / tab; list rows when the user changes a filter
+//   (never on the 8-second sync, saves or scans)
+// - in pop-ups, what a switch pushes slides to its new place and what appears fades in
+// - nothing moves when the phone asks for reduced motion
+(() => {
+const mq = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+const still = () => !mq || mq.matches;
+const shown = el => !!(el.offsetWidth || el.offsetHeight);
+
+// ---- sliding highlight ----
+const GROUPS = [
+  { sel: 'nav.tabs .in', items: ':scope > button', on: b => b.getAttribute('aria-current') === 'page', inset: [6, 4] },
+  { sel: '.seg', items: ':scope > button', on: b => b.getAttribute('aria-pressed') === 'true' },
+  { sel: '.chips', items: ':scope > button.chip', on: b => b.classList.contains('on') },
+  { sel: '.kpis', items: ':scope > .kpi[aria-pressed]', on: b => b.getAttribute('aria-pressed') === 'true' },
+];
+const ALL = GROUPS.map(g => g.sel).join(',');
+const mem = new Map(); // group → where its highlight was {x, y, w, h, id}: a redrawn group starts there and slides
+const sig = el => Object.entries(el.dataset).map(kv => kv.join('=')).join('&') || el.textContent.trim();
+const keyOf = (box, g, items) => { const host = box.closest('section[id], .modal, .dlg'); return (host ? host.id || host.className : '') + '|' + (box.id || g.sel) + '|' + items.map(sig).join(','); };
+function rectOf(b, g){
+  const i = g.inset || [0, 0];
+  return { x: b.offsetLeft + i[0], y: b.offsetTop + i[1], w: b.offsetWidth - 2 * i[0], h: b.offsetHeight - 2 * i[1] };
+}
+const put = (p, r) => { p.style.width = r.w + 'px'; p.style.height = r.h + 'px'; p.style.transform = `translate3d(${r.x}px,${r.y}px,0)`; };
+const sameR = (a, b) => a && b && Math.abs(a.x - b.x) < .5 && Math.abs(a.y - b.y) < .5 && Math.abs(a.w - b.w) < .5 && Math.abs(a.h - b.h) < .5;
+// where a highlight is on screen at `now` while it slides (the same curve as the CSS: cubic-bezier(.16,1,.3,1), 0.9 s)
+function ease(t){
+  const bx = s => 3 * .16 * s * (1 - s) * (1 - s) + 3 * .3 * s * s * (1 - s) + s * s * s, by = s => 3 * s * (1 - s) * (1 - s) + 3 * s * s * (1 - s) + s * s * s;
+  let lo = 0, hi = 1; for (let i = 0; i < 20; i++) { const m = (lo + hi) / 2; if (bx(m) < t) lo = m; else hi = m; }
+  return by((lo + hi) / 2);
+}
+function seenAt(m, now){
+  if (!m || !m.from || !(now - m.t0 < 900)) return m;
+  const k = ease((now - m.t0) / 900), mix = (a, b) => a + (b - a) * k;
+  return { x: mix(m.from.x, m.x), y: mix(m.from.y, m.y), w: mix(m.from.w, m.w), h: mix(m.from.h, m.h) };
+}
+function sync(box, g, quiet){
+  const items = [...box.querySelectorAll(g.items)], on = items.filter(g.on);
+  let pill = box.querySelector(':scope > .mo-pill');
+  if (on.length !== 1 || items.length < 2) { if (pill) pill.remove(); if (box.classList.contains('mo-glide')) box.classList.remove('mo-glide'); return; }
+  if (!shown(box)) return; // hidden: placed when it shows
+  if (!box.classList.contains('mo-glide')) box.classList.add('mo-glide');
+  const b = on[0], to = rectOf(b, g), id = sig(b), key = keyOf(box, g, items), now = performance.now(), m = mem.get(key);
+  let from = null;
+  if (!pill) {
+    pill = document.createElement('span'); pill.className = 'mo-pill'; pill.setAttribute('aria-hidden', 'true'); box.prepend(pill);
+    // redrawn: start where the old highlight is (another choice, or the same one still on its way there)
+    const at = seenAt(m, now);
+    if (at && (m.id !== id || at !== m) && !sameR(at, to) && !quiet && !still()) {
+      from = at; put(pill, at); void pill.offsetWidth; pill.classList.add('go'); pill._until = now + 950;
+      requestAnimationFrame(() => put(pill, to));
+    } else put(pill, to);
+  } else if (pill._id !== id) { // switched in place
+    if (!quiet && !still()) { from = seenAt(m, now) || pill._r; if (!pill.classList.contains('go')) pill.classList.add('go'); pill._until = now + 950; } else pill.classList.remove('go');
+    put(pill, to);
+  } else if (!sameR(pill._r, to)) { // same choice, the group changed size (resize, a number in a chip changed)
+    if (!(pill._until > now) && pill.classList.contains('go')) pill.classList.remove('go');
+    put(pill, to);
+  }
+  pill._id = id; pill._r = to;
+  mem.set(key, Object.assign({ id }, to, from ? { from, t0: now } : m && m.id === id && m.from && now - m.t0 < 900 ? { from: m.from, t0: m.t0 } : {}));
+}
+function syncAll(quiet){ for (const g of GROUPS) document.querySelectorAll(g.sel).forEach(box => sync(box, g, quiet)); }
+
+// ---- FLIP in pop-ups: a switch shows / hides a line → what is below slides instead of jumping ----
+const tops = new WeakMap();
+function flipBody(body){
+  const base = body.offsetTop, seen = tops.has(body); tops.set(body, 1);
+  for (const el of body.children) {
+    const t = el.offsetTop - base, hh = el.offsetHeight, old = tops.get(el);
+    tops.set(el, { t, h: hh });
+    if (!seen || still()) continue;
+    if (!old) { if (hh) fadeIn(el); continue; }
+    if (!old.h && hh) { fadeIn(el); continue; }
+    if (!hh || Math.abs(old.t - t) < 1) continue;
+    let rest = 0; // already sliding: start from where it is on screen now
+    try { rest = new DOMMatrixReadOnly(getComputedStyle(el).transform === 'none' ? undefined : getComputedStyle(el).transform).m42; } catch {}
+    el.classList.remove('mo-flip'); el.style.transform = `translate3d(0,${old.t - t + rest}px,0)`; void el.offsetWidth;
+    el.classList.add('mo-flip'); el.style.transform = '';
+    clearTimeout(el._flipT); el._flipT = setTimeout(() => el.classList.remove('mo-flip'), 950);
+  }
+}
+function fadeIn(el){ if (still()) return; el.classList.remove('mo-in'); void el.offsetWidth; el.classList.add('mo-in'); clearTimeout(el._inT); el._inT = setTimeout(() => el.classList.remove('mo-in'), 600); }
+
+// ---- entrance when the user changes page / tab / filter ----
+const LOADING = '.lbar[data-fn=hoList],.lbar[data-fn=hoReport],.lbar[data-fn=expiryReport]'; // main data still coming: wait for it
+const PAGE_BLOCKS = '#countForm,.card,.kpis > .kpi,.list > *,.empty,.warnbox,.notice,.ho-issues,.ho-miss,.jst-card,.seg.ho-tabs,button.ho-start,.ho-check,.toolbar,section > h2,#hoDash > h2';
+const LIST_BLOCKS = '.list > *,.empty';
+let pending = null, cleanT = 0;
+function want(kind){ pending = { kind, at: Date.now() }; requestAnimationFrame(() => requestAnimationFrame(tryPlay)); }
+function tryPlay(){
+  if (!pending) return;
+  if (still() || Date.now() - pending.at > 15e3) { pending = null; return; }
+  const sec = [...document.querySelectorAll('.wrap > section')].find(s => !s.hidden);
+  if (!sec || sec.querySelector(LOADING)) return;
+  const kind = pending.kind; pending = null;
+  const vh = innerHeight, pick = [];
+  for (const el of sec.querySelectorAll(kind === 'page' ? PAGE_BLOCKS : LIST_BLOCKS)) {
+    if (pick.length >= (kind === 'page' ? 24 : 12)) break;
+    if (!shown(el) || pick.some(p => p.contains(el))) continue;
+    const r = el.getBoundingClientRect(); if (r.top > vh || r.bottom < 0) continue; // only what is on screen: stays light on phones
+    pick.push(el);
+  }
+  pick.forEach((el, i) => { el.style.setProperty('--mo-i', Math.min(i, 10)); el.classList.remove('mo-rv'); void el.offsetWidth; el.classList.add('mo-rv'); });
+  if (kind === 'page') sec.querySelectorAll('.kpi .v,.ho-gapkpi .v').forEach(el => countUp(el));
+  clearTimeout(cleanT);
+  cleanT = setTimeout(() => document.querySelectorAll('.mo-rv').forEach(el => { el.classList.remove('mo-rv'); el.style.removeProperty('--mo-i'); }), 1900);
+}
+// summary numbers run up from 0 (~1.1 s); the last frame is always the original text
+const NUM = /\d[\d,]*(?:\.\d+)?/g;
+function countUp(el){
+  if (el.children.length) return;
+  const final = el.textContent, nums = final.match(NUM);
+  if (!nums || !nums.some(t => parseFloat(t.replace(/,/g, '')) > 0)) return;
+  const frame = p => final.replace(NUM, tok => { const v = parseFloat(tok.replace(/,/g, '')); return v > 0 ? Math.round(v * p).toLocaleString('en-US', { useGrouping: tok.includes(',') }) : tok; });
+  let done = false; const finish = () => { if (done) return; done = true; if (el.isConnected && el.textContent !== final) el.textContent = final; };
+  const t0 = performance.now() + 150, dur = 1100;
+  el.textContent = frame(0);
+  const tick = now => {
+    if (done || !el.isConnected) return;
+    const p = (now - t0) / dur;
+    if (p >= 1) return finish();
+    if (p > 0) el.textContent = frame(1 - Math.pow(1 - p, 4));
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick); setTimeout(finish, 1400);
+}
+
+// a tap on a menu item / switch / tile: the user asked for another view
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('button,.kpi[data-act]'); if (!t) return;
+  if (t.closest('.modal,.dlg')) return; // pop-ups: the switch slides, nothing else replays
+  const box = t.parentElement;
+  if (t.id === 'roundChip' || t.id === 'hoBackBtn' || t.dataset.act === 'go' || (box && (box.matches('nav.tabs .in') || box.classList.contains('ho-tabs')))) want('page');
+  else if (box && box.matches(ALL) && t.matches(GROUPS.map(g => g.items.replace(':scope > ', '')).join(','))) want('list');
+}, true);
+
+new MutationObserver(list => {
+  let hit = false;
+  for (const m of list) {
+    if (m.type === 'attributes') { if (m.attributeName !== 'class' || m.target === document.body || m.target.classList.contains('chip')) hit = true; }
+    else for (const n of m.addedNodes) if (n.nodeType === 1 && (n.matches(ALL) || n.querySelector(ALL))) { hit = true; break; }
+    if (hit) break;
+  }
+  if (hit) syncAll(false);
+  document.querySelectorAll('.modal .modal-body').forEach(flipBody);
+  for (const m of list) if (m.type === 'attributes' && m.attributeName === 'hidden' && !m.target.hidden && m.target.closest('.modal-body') && !m.target.matches('.modal-body > *')) fadeIn(m.target);
+  tryPlay();
+}).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-pressed', 'aria-current', 'class', 'hidden'] });
+addEventListener('resize', () => syncAll(true));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => syncAll(true));
+syncAll(true);
 })();
 </script>
 </body>
