@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="theme-color" content="#0a6a8c">
+<meta name="theme-color" content="#0f0e14">
+<script>/* light / dark chosen in "บัญชีของฉัน" (dark is the default) — set before the page paints so it never flashes */
+try{if(localStorage.getItem('sc.mode')==='light'){document.documentElement.dataset.mode='light';document.querySelector('meta[name=theme-color]').content='#f3f1f2'}}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="2nk Stock">
@@ -14,23 +16,35 @@
 <base target="_top">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" media="print" onload="this.media='all'">
 <style>
 /* Layout: one narrow mobile column, a bottom tab bar (นับ / สรุป / รอบนับ), big touch targets for counting in the aisle */
 :root{
-  --bg:#eef2f4; --surface:#ffffff; --ink:#13212b; --muted:#5a6b76; --line:#d3dce1;
-  --accent:#0a6a8c; --accent-ink:#ffffff; --accent-soft:#dff0f6;
-  --ok:#1d7549; --ok-soft:#e1f2e8; --warn:#8f5a00; --warn-soft:#fbeed5; --bad:#b0261d; --bad-soft:#fbe3e0;
-  --f-body:"IBM Plex Sans Thai","Noto Sans Thai","Leelawadee UI",system-ui,sans-serif;
+  /* theme from 2NK petty cash: warm night, green accent, glass. Dark is the default; light is chosen in บัญชีของฉัน */
+  --bg:#0f0e14; --surface:#1b1920; --surface2:#25212a; --ink:#f3eff1; --muted:#9c949b; --line:#2f2a33;
+  --accent:#05dd8b; --accent-ink:#04170f; --accent-soft:#123c2d; --accent-text:#3ef0a6;
+  --ok:#05dd8b; --ok-soft:#113a2b; --warn:#ffc35a; --warn-soft:#3a2c12; --bad:#ff6f6a; --bad-soft:#3b1719;
+  --nav-bg:#19121a; --nav-text:#bdb3b9; --pill-bg:#2a2429; --pill-act-bg:#f4f2f3; --pill-act:#141116;
+  --f-body:"Plus Jakarta Sans","Anuphan","Noto Sans Thai","Leelawadee UI",system-ui,sans-serif;
   --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
-  --r:10px;
+  --r:12px; --rc:22px; --rp:999px;
+  --glass:linear-gradient(155deg,rgba(255,255,255,.12),rgba(255,255,255,.035) 55%,rgba(255,255,255,.05));--glass-line:rgba(255,255,255,.13);
+  --glass-hi:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.02),0 10px 30px rgba(0,0,0,.18);--glass-float:rgba(34,29,38,.6);
+  --glass-btn:rgba(255,255,255,.07);--glass-btn-line:rgba(255,255,255,.12);
+  --backdrop:radial-gradient(900px 560px at 10% -12%,rgba(140,60,98,.55) 0%,transparent 62%),radial-gradient(820px 560px at 102% 110%,rgba(5,221,139,.2) 0%,transparent 60%),radial-gradient(640px 460px at 80% 6%,rgba(96,86,200,.22) 0%,transparent 62%),radial-gradient(520px 420px at 40% 70%,rgba(160,70,120,.12) 0%,transparent 65%),linear-gradient(180deg,#1a1419 0%,#0f0e14 55%);
+  color-scheme:dark;
+}
+:root[data-mode="light"]{
+  --bg:#f3f1f2; --surface:#ffffff; --surface2:#f3f0f2; --ink:#17131a; --muted:#6f676e; --line:#e7e2e5;
+  --accent:#05d585; --accent-ink:#04170f; --accent-soft:#d8f8ea; --accent-text:#07854f;
+  --ok:#08955c; --ok-soft:#d8f8ea; --warn:#a15c00; --warn-soft:#fff1d6; --bad:#d2352b; --bad-soft:#fdecea;
+  --nav-bg:#1d1519; --nav-text:#c4bac0; --pill-bg:#ece8eb; --pill-act-bg:#17131a; --pill-act:#fff;
+  --glass:linear-gradient(155deg,rgba(255,255,255,.82),rgba(255,255,255,.52));--glass-line:rgba(255,255,255,.95);
+  --glass-hi:inset 0 1px 0 #fff,0 1px 2px rgba(23,19,26,.04),0 10px 28px rgba(23,19,26,.07);--glass-float:rgba(255,255,255,.7);
+  --glass-btn:rgba(255,255,255,.6);--glass-btn-line:rgba(23,19,26,.08);
+  --backdrop:radial-gradient(900px 560px at 10% -12%,rgba(220,160,190,.5) 0%,transparent 62%),radial-gradient(820px 560px at 102% 110%,rgba(5,213,133,.2) 0%,transparent 60%),radial-gradient(640px 460px at 80% 6%,rgba(140,140,240,.2) 0%,transparent 62%),linear-gradient(180deg,#f6f4f5,#eeebed);
   color-scheme:light;
 }
-@media (prefers-color-scheme: dark){:root{
-  --bg:#0d151b; --surface:#16212a; --ink:#e3ebef; --muted:#93a4ae; --line:#2a3943;
-  --accent:#55b6d9; --accent-ink:#04202b; --accent-soft:#143442;
-  --ok:#5fcf95; --ok-soft:#14382a; --warn:#f1b552; --warn-soft:#3a2b10; --bad:#ff8b80; --bad-soft:#3e1916;
-  color-scheme:dark}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0}
@@ -47,7 +61,7 @@ header.top{position:sticky;top:0;z-index:5;background:var(--bg);padding-block:12
 .logo{display:flex;align-items:center;gap:10px;margin:0;min-width:0}
 .logo img{height:28px;width:auto;display:block}
 .logo span{font-size:12px;font-weight:600;letter-spacing:.24em;color:var(--ink);white-space:nowrap}
-@media (prefers-color-scheme: dark){.logo img{filter:brightness(0) invert(.92)}}
+:root:not([data-mode="light"]) .logo img{filter:brightness(0) invert(.92)}
 .roundchip{margin-left:auto;font-size:12px;padding:3px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent);font-weight:600;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0;font-family:inherit;cursor:pointer}
 .roundchip.none{background:var(--warn-soft);color:var(--warn)}
 h2{font-size:15px;margin:22px 0 8px;font-weight:600}
@@ -113,7 +127,7 @@ button.ghost.danger{color:var(--bad);border-color:var(--bad)}
 .lbar-t{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:14px;margin-bottom:8px}
 .lbar-t b{color:var(--text,inherit);font-weight:600}
 .lbar-track{height:8px;border-radius:99px;background:rgba(127,127,127,.25);overflow:hidden}
-.lbar-track i{display:block;height:100%;width:0;border-radius:99px;background:var(--accent,#4fb3d9);transition:width .25s linear}
+.lbar-track i{display:block;height:100%;width:0;border-radius:99px;background:var(--accent,#4fb3d9);transition:width .5s cubic-bezier(.22,1,.36,1)}
 .empty{padding:22px 16px;text-align:center;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:12px}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
 @media (max-width:420px){.kpis{grid-template-columns:repeat(2,1fr)}}
@@ -147,7 +161,7 @@ nav.tabs button{font:inherit;font-size:13px;font-weight:600;border:0;background:
 nav.tabs button svg{width:22px;height:22px}
 nav.tabs button[aria-current=page]{color:var(--accent)}
 #toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px;max-width:calc(100% - 32px);z-index:20;box-shadow:0 6px 20px rgb(0 0 0 / .25)}
-@media (prefers-reduced-motion:no-preference){#toast:not([hidden]){animation:pop .18s ease-out}@keyframes pop{from{transform:translate(-50%,8px);opacity:0}}}
+@media (prefers-reduced-motion:no-preference){#toast:not([hidden]){animation:mo-toast .55s cubic-bezier(.22,1,.36,1) both}@keyframes mo-toast{from{opacity:0;transform:translate3d(-50%,16px,0) scale(.98)}to{opacity:1;transform:translate3d(-50%,0,0)}}}
 /* while typing: leave room so the focused field can scroll above the keyboard
    (the bottom bar stays on screen — ผู้ใช้สั่ง 2 พ.ย.: hiding it while a field kept focus made it come and go) */
 body.typing .wrap{padding-bottom:60vh}
@@ -198,7 +212,7 @@ body.locked .wrap, body.locked nav.tabs, body.locked #toast:not(.keep){display:n
 .login input[type=search]{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink)}
 a.ghost.big{font-size:15px;padding:11px 14px;text-align:left;display:block}
 .login .ver{position:fixed;bottom:10px;right:14px;color:var(--muted);font-size:11.5px}
-@media (prefers-color-scheme: dark){.login-brand img{filter:brightness(0) invert(.92)}}
+:root:not([data-mode="light"]) .login-brand img{filter:brightness(0) invert(.92)}
 .avatar{flex:none;width:32px;height:32px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:700;font-size:14px;cursor:pointer;display:grid;place-items:center}
 .modal{position:fixed;inset:0;z-index:60;background:rgb(0 0 0 / .45);display:flex;align-items:center;justify-content:center;padding:16px}
 .modal-card{width:100%;max-width:420px;max-height:calc(100% - 16px);overflow:auto;background:var(--surface);color:var(--ink);border-radius:16px;box-shadow:0 20px 60px rgb(0 0 0 / .25);display:flex;flex-direction:column}
@@ -330,6 +344,100 @@ button.ho-start,#hoClose{width:100%;white-space:normal;line-height:1.35}
 .ho-fgrid .field span{font-size:12px;font-weight:600;color:var(--muted)}
 .ho-filters select,.ho-filters input[type=search]{width:100%;font:inherit;font-size:15px;padding:9px 10px;border:1.5px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--ink)}
 @media (max-width:420px){.ho-kpis{grid-template-columns:repeat(3,1fr)}.ho-kpis .kpi .v{font-size:18px}}
+/* ===== Theme from 2NK petty cash (4 ธ.ค.): warm night + green, pill buttons and switches, glass cards over a glowing backdrop.
+   Colours and surfaces only; the layout above stays as it was. Blur sits on things that float (header, bottom bar, pop-ups);
+   cards get it only on wide screens so scrolling on phones stays smooth. ===== */
+body{background:var(--bg)}
+body::before{content:'';position:fixed;inset:0;z-index:-1;background:var(--backdrop);pointer-events:none}
+a{color:var(--accent-text)}
+header.top{background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);border-bottom-color:var(--glass-line);margin-inline:-16px;padding-inline:16px}
+.brand,.linkbtn,.ho-n,.ho-big .mono{color:var(--accent-text)}
+.roundchip{background:var(--accent-soft);color:var(--accent-text);padding:4px 12px}
+.roundchip.none{background:var(--warn-soft);color:var(--warn)}
+h2{letter-spacing:-.005em}
+/* glass surfaces */
+form#countForm,.card,.list,.kpi,.jst-card,.empty,.lbar,.ho-gapkpi>div{background:var(--glass);border-color:var(--glass-line);box-shadow:var(--glass-hi)}
+form#countForm,.card{border-radius:var(--rc)}
+.list,.empty,.lbar,.jst-card{border-radius:18px}
+.kpi,.ho-gapkpi>div{border-radius:16px}
+.kpi .v{letter-spacing:-.01em}
+.kpi.alert .v{color:var(--bad)}
+.ho-gapkpi>div.alert{border-color:var(--bad)}
+.metric{background:color-mix(in srgb,var(--surface2) 60%,transparent);border-radius:12px}
+.metric.warn{background:var(--warn-soft)} .metric.ok{background:var(--ok-soft)}
+@media (min-width:700px){form#countForm,.card,.list,.kpi,.jst-card{-webkit-backdrop-filter:blur(14px) saturate(1.25);backdrop-filter:blur(14px) saturate(1.25)}}
+.item.ho-err{background:var(--bad-soft)}
+.sku > button.head:hover,.jst-row:hover,button.item.ho-row:hover{background:color-mix(in srgb,var(--surface2) 55%,transparent)}
+/* fields */
+input[type=text],input:not([type]),input[type=search],input[type=password],form#countForm input,.modal-body input[type=text],.modal-body input[type=password],.modal-body select,
+.dlg input[type=password],.login input[type=search],.ho-range input,.ho-filters select,.ho-filters input[type=search]{
+  background:color-mix(in srgb,var(--surface2) 55%,transparent);border:1px solid var(--glass-btn-line);border-radius:12px;color:var(--ink)}
+input:focus-visible,select:focus-visible{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input.err{border-color:var(--bad)}
+select option{background:var(--surface);color:var(--ink)}
+/* buttons: pills */
+button.primary{border-radius:var(--rp);background:var(--accent);color:var(--accent-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 20px color-mix(in srgb,var(--accent) 30%,transparent)}
+button.primary:not(:disabled):hover{filter:brightness(1.08)}
+.login button.primary{border-radius:var(--rp)}
+button.ghost,a.ghost{border-radius:var(--rp);background:var(--glass-btn);border:1px solid var(--glass-btn-line);padding:7px 14px}
+button.ghost:not(:disabled):hover,a.ghost:hover{background:color-mix(in srgb,var(--glass-btn) 100%,var(--ink) 8%)}
+button.ghost.danger{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 55%,transparent);background:color-mix(in srgb,var(--bad-soft) 60%,transparent)}
+button.ghost.solid{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+button.ghost.big,a.ghost.big{border-radius:16px;padding:12px 16px}
+.iconbtn{border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 20px color-mix(in srgb,var(--accent) 28%,transparent)}
+.stepper button{border-radius:var(--rp);background:var(--glass-btn);border:1px solid var(--glass-btn-line)}
+label.ghost.ho-photo{border-color:color-mix(in srgb,var(--accent) 60%,transparent);color:var(--accent-text);background:color-mix(in srgb,var(--accent-soft) 50%,transparent);border-radius:18px}
+.avatar,.me-av{box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+/* switches and chips: a soft track, the chosen one a white pill (dark pill in light mode) */
+.seg{border:0;border-radius:var(--rp);background:color-mix(in srgb,var(--pill-bg) 60%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);padding:3px;gap:2px;overflow:visible}
+.seg button{border-radius:var(--rp);padding:6px 14px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--pill-act-bg);color:var(--pill-act);font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.toolbar > .seg,.seg.ho-tabs,.ho-filters > .seg{align-items:stretch}
+.chip{border-radius:var(--rp);background:var(--glass-btn);border-color:var(--glass-btn-line)}
+.chip.on{background:var(--pill-act-bg);color:var(--pill-act);border-color:transparent}
+.chip.unk{border-style:dashed;color:var(--warn);border-color:color-mix(in srgb,var(--warn) 50%,transparent)}
+.chip.miss{border-style:dashed;border-color:var(--bad);color:var(--bad)}
+.kpi[data-act][aria-pressed=true]{outline:2px solid var(--accent)}
+/* suggestions, product box, notes */
+.sugg{border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);border-radius:16px;background:var(--surface);box-shadow:0 14px 40px rgba(0,0,0,.25)}
+.sugg button:hover,.sugg button:focus-visible{background:var(--accent-soft)}
+.prod{border-radius:16px;background:var(--accent-soft)}
+.prod.new{background:var(--warn-soft)}
+.warnbox,.notice,.ho-issues,.ho-miss{border-radius:14px}
+.lbar-track{background:color-mix(in srgb,var(--surface2) 80%,transparent)}
+.pill.none{background:var(--surface2)}
+.role.user{background:var(--surface2)}
+/* bottom menu: frosted dark bar, the chosen item in a soft glass pill (as in petty cash on phones) */
+nav.tabs{background:color-mix(in srgb,var(--nav-bg) 78%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);border-top:1px solid rgba(255,255,255,.06)}
+nav.tabs button{color:var(--nav-text);font-weight:500}
+nav.tabs button[aria-current=page]{color:#fff;font-weight:700}
+/* pop-ups: dim + blur behind, frosted glass box */
+.modal,.dlg{background:rgba(8,6,10,.38);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.modal-card,.dlg .card{background:var(--glass-float);border:1px solid var(--glass-line);border-radius:var(--rc);box-shadow:var(--glass-hi),0 24px 60px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(26px) saturate(1.4);backdrop-filter:blur(26px) saturate(1.4)}
+:root[data-mode="light"] .modal-card,:root[data-mode="light"] .dlg .card{box-shadow:var(--glass-hi),0 24px 60px rgba(23,19,26,.14)}
+.modal-head{font-size:17px;padding:18px 20px 6px}
+.modal-body{padding:8px 20px 12px}
+.modal-foot{border-top-color:var(--glass-line);padding:12px 20px 18px}
+.ho-gaplist{border-color:var(--glass-btn-line);border-radius:14px}
+.ho-gapby button{background:var(--glass-btn);border:1px solid var(--glass-btn-line);border-radius:14px}
+.ho-thumb{border-radius:12px;background:var(--surface2)}
+.ho-proof img,.ho-photo img{border-radius:12px}
+canvas.ho-sign{border-radius:16px}
+.su-name{border-color:var(--glass-btn-line);border-radius:16px;background:var(--glass-btn)}
+.su-name:hover,.su-name:focus-visible{background:var(--accent-soft)}
+/* toast + scan result pop */
+#toast{background:color-mix(in srgb,var(--pill-act-bg) 82%,transparent);color:var(--pill-act);border-radius:var(--rp);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 30px rgba(0,0,0,.25)}
+.ho-pop{border-radius:26px;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 18px 50px rgb(0 0 0 / .4)}
+/* camera */
+.scanbox{border-radius:22px}
+.scanbar .btn{border-radius:var(--rp)}
+/* login */
+.login{background:transparent}
+.login::before{content:'';position:fixed;inset:0;z-index:-1;background:var(--bg);background-image:var(--backdrop)}
+.login-card{background:var(--glass-float);border:1px solid var(--glass-line);border-radius:26px;box-shadow:var(--glass-hi),0 24px 60px rgba(0,0,0,.3);-webkit-backdrop-filter:blur(26px) saturate(1.4);backdrop-filter:blur(26px) saturate(1.4)}
+:root[data-mode="light"] .login-card{box-shadow:var(--glass-hi),0 24px 60px rgba(23,19,26,.12)}
+.lg-err{border-radius:12px}
 /* ===== Motion (มาตรฐานอนิเมชัน 4 ธ.ค.): only how things move — colours and layout stay as they were =====
    Sliding highlight: each group of choices (bottom menu, filter switches, courier chips, report tiles) gets one .mo-pill
    behind the chosen item; the item's own fill moves onto the pill so it can slide from the old choice to the new one. */
@@ -337,12 +445,14 @@ button.ho-start,#hoClose{width:100%;white-space:normal;line-height:1.35}
 .mo-glide > button,.mo-glide > .kpi{position:relative;z-index:1}
 .mo-pill{position:absolute;left:0;top:0;z-index:0;pointer-events:none}
 .seg.mo-glide > button[aria-pressed=true]{background:transparent}
-.seg > .mo-pill{background:var(--accent)}
-nav.tabs .in > .mo-pill{background:var(--accent-soft);border-radius:12px}
+.seg > .mo-pill{background:var(--pill-act-bg);border-radius:var(--rp);box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.seg.mo-glide > button[aria-pressed=true]{box-shadow:none}
+nav.tabs .in > .mo-pill{background:rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.12);border-radius:16px}
 .chips.mo-glide > .chip{background:transparent}
-.chips > .mo-pill{background:var(--accent);border-radius:99px}
+.chips > .mo-pill{background:var(--pill-act-bg);border-radius:var(--rp);box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.chips.mo-glide > .chip.on{border-color:transparent}
 .kpis.mo-glide > .kpi[aria-pressed=true]{outline:none}
-.kpis > .mo-pill{z-index:2;border-radius:10px;box-shadow:inset 0 0 0 2px var(--accent)}
+.kpis > .mo-pill{z-index:2;border-radius:16px;box-shadow:inset 0 0 0 2px var(--accent),0 0 18px color-mix(in srgb,var(--accent) 25%,transparent)}
 /* controls that sit in one row share one height: 42px on computers, 44px on phones (the big scan / qty / EXP boxes keep their size) */
 .toolbar > input,.toolbar > .seg,.toolbar > button.ghost,.seg.ho-tabs,.ho-filters > .seg,.ho-filters > input[type=search],.ho-range input,.ho-fgrid select,
 .grid2:not(.keep) > .field > input,.modal-body .grid2 input{height:42px}
@@ -365,6 +475,19 @@ nav.tabs .in > .mo-pill{background:var(--accent-soft);border-radius:12px}
   @keyframes mo-up{from{opacity:0;transform:translate3d(0,18px,0)}to{opacity:1;transform:none}}
   .modal,.dlg:not([hidden]){animation:mo-fade .28s ease both}
   .modal > .modal-card,.dlg:not([hidden]) > .card{animation:mo-up .5s cubic-bezier(.22,1,.36,1) both}
+  /* buttons, switches and menu items: press in a little, lift on hover (mouse only). Not inside pop-ups, so save / confirm there stay instant */
+  .wrap button,.wrap a.ghost,nav.tabs button,.login button,.kpi[data-act]{transition:transform .45s cubic-bezier(.22,1,.36,1),background-color .3s ease,color .6s ease,border-color .3s ease}
+  .wrap button:not(:disabled):active,.wrap a.ghost:active,nav.tabs button:active,.login button:not(:disabled):active{transform:scale(.96);transition-duration:.12s}
+  .sugg button:active,.sku > button.head:active,.jst-row:active,button.item.ho-row:active{transform:none}
+  @media (hover:hover) and (pointer:fine){
+    button.primary:not(:disabled):hover,button.ghost:not(:disabled):hover,a.ghost:hover,.iconbtn:hover,.roundchip:hover,.chip:not(.on):hover,.seg button:not([aria-pressed=true]):hover{transform:translateY(-1px)}
+    .kpi[data-act]:hover,label.ghost.ho-photo:hover{transform:scale(1.02)}
+  }
+  /* light / dark: colours ease over instead of snapping */
+  body{transition:background-color .4s ease,color .4s ease}
+  html.mo-theming *,html.mo-theming *::before,html.mo-theming *::after{transition:background-color .4s ease,color .4s ease,border-color .4s ease,fill .4s ease,stroke .4s ease!important}
+  /* the login card rises in */
+  .login:not([hidden]) .login-card{animation:mo-up .6s cubic-bezier(.22,1,.36,1) both}
 }
 </style>
 </head>
@@ -1899,11 +2022,29 @@ function openUserMenu(){
       ${me.role === 'admin' ? '<button class="ghost big" data-users>👥 จัดการผู้ใช้งาน</button>' : ''}
       <button class="ghost big" data-pw>🔑 เปลี่ยนรหัสผ่าน</button>
       <button class="ghost big danger" data-out>↪ ออกจากระบบ</button>
-    </div></div><div class="modal-foot"><span style="flex:1"></span><button class="ghost" data-x>ปิด</button></div>`);
+    </div>
+    <div class="field"><label>ธีมสี</label><div class="seg" role="group" aria-label="ธีมสี" style="align-self:flex-start">
+      <button type="button" data-mode="dark" aria-pressed="${!isLight()}">มืด</button><button type="button" data-mode="light" aria-pressed="${isLight()}">สว่าง</button></div></div>
+    </div><div class="modal-foot"><span style="flex:1"></span><button class="ghost" data-x>ปิด</button></div>`);
   $('[data-x]', md.el).onclick = md.close;
   const us = $('[data-users]', md.el); if (us) us.onclick = () => { md.close(); openUsersAdmin(); };
   const pwb = $('[data-pw]', md.el); if (pwb) pwb.onclick = () => { md.close(); openChangePassword(); };
   $('[data-out]', md.el).onclick = async () => { md.close(); await logout(); };
+  md.el.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {
+    setMode(b.dataset.mode);
+    md.el.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  });
+}
+// light / dark (theme from 2NK petty cash; dark is the default). Saved on this device only.
+const isLight = () => document.documentElement.dataset.mode === 'light';
+function setMode(m){
+  const h = document.documentElement;
+  if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    h.classList.add('mo-theming'); clearTimeout(setMode._t); setMode._t = setTimeout(() => h.classList.remove('mo-theming'), 480);
+  }
+  if (m === 'light') h.dataset.mode = 'light'; else delete h.dataset.mode;
+  try { localStorage.setItem('sc.mode', m === 'light' ? 'light' : 'dark'); } catch {}
+  const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = m === 'light' ? '#f3f1f2' : '#0f0e14';
 }
 async function logout(){
   try { await run('logout', S.pin); } catch {}
@@ -2857,7 +2998,7 @@ async function loadProducts(){
 // 23 พ.ย.: a phone that keeps the app open (or added to the home screen) went on using an old copy of this page after an update.
 // The page now looks at the published copy every few minutes; a newer build → reload when nobody is in the middle of something,
 // otherwise a bar at the top to tap.
-const PAGE_BUILD = '2026-12-04.2';
+const PAGE_BUILD = '2026-12-04.3';
 let newBuild = '';
 async function checkPageBuild(){
   if (IN_GAS || location.protocol === 'file:') return;
