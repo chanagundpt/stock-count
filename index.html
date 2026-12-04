@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#0f0e14">
 <script>/* light / dark chosen in "บัญชีของฉัน" (dark is the default) — set before the page paints so it never flashes */
 try{if(localStorage.getItem('sc.mode')==='light'){document.documentElement.dataset.mode='light';document.querySelector('meta[name=theme-color]').content='#f3f1f2'}}catch(e){}</script>
@@ -438,6 +438,43 @@ canvas.ho-sign{border-radius:16px}
 .login-card{background:var(--glass-float);border:1px solid var(--glass-line);border-radius:26px;box-shadow:var(--glass-hi),0 24px 60px rgba(0,0,0,.3);-webkit-backdrop-filter:blur(26px) saturate(1.4);backdrop-filter:blur(26px) saturate(1.4)}
 :root[data-mode="light"] .login-card{box-shadow:var(--glass-hi),0 24px 60px rgba(23,19,26,.12)}
 .lg-err{border-radius:12px}
+/* ===== 5 ธ.ค.: works like an app on phones — no pinch / double-tap zoom, no bounce at the top or bottom edge.
+   The page itself still scrolls normally (not a fixed body): fixing the body is what makes taps land in the wrong place on iPhone
+   once the keyboard has opened, and counting uses the keyboard all the time. ===== */
+html,body{overscroll-behavior:none;touch-action:pan-x pan-y}
+/* header: logo, round name and avatar always fit on one line — the round name gives way (… at the end) */
+header.top{min-width:0}
+.logo{flex:none}
+.roundchip{flex:0 1 auto;min-width:0;max-width:none}
+@media (max-width:480px){
+  .logo{gap:7px}.logo img{height:22px}
+  .logo span{font-size:10px;letter-spacing:.12em}
+  .roundchip{font-size:11.5px;padding:4px 10px}
+}
+@media (max-width:350px){.logo span{letter-spacing:.06em}}
+/* report dates: two equal boxes side by side that open the calendar */
+.ho-range{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.ho-range .field{min-width:0}
+button.ho-date{width:100%;min-width:0;height:42px;padding:0 12px;font:inherit;font-size:15px;font-weight:500;color:var(--ink);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;
+  background:color-mix(in srgb,var(--surface2) 55%,transparent);border:1px solid var(--glass-btn-line);border-radius:12px}
+@media (max-width:600px){button.ho-date{height:44px}}
+/* calendar */
+.cal{gap:10px}
+.cal-steps{width:100%}
+.cal-steps button{flex:1;display:flex;flex-direction:column;align-items:center;gap:0;padding:6px 8px;line-height:1.25;min-width:0}
+.cal-steps small{font-size:12px;font-weight:500;opacity:.8;white-space:nowrap}
+.cal-tip{text-align:center}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cal-nav b{font-size:15px}
+.cal-nav button.ghost{width:42px;height:42px;padding:0;font-size:20px;line-height:1;display:grid;place-items:center}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.cal-wd span{font-size:12px;color:var(--muted);font-weight:600}
+.cal-days button{height:42px;border:0;border-radius:var(--rp);background:transparent;color:var(--ink);font:inherit;font-size:15px;font-variant-numeric:tabular-nums;cursor:pointer;padding:0}
+.cal-days button.mid{background:var(--accent-soft);color:var(--accent-text);border-radius:12px}
+.cal-days button.on{background:var(--accent);color:var(--accent-ink);font-weight:700;box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 35%,transparent)}
+.cal-days button.today:not(.on){box-shadow:inset 0 0 0 1.5px var(--glass-btn-line);font-weight:700}
+.cal-days button:disabled{opacity:.28;cursor:default}
+@media (hover:hover){.cal-days button:not(:disabled):not(.on):hover{background:var(--glass-btn)}}
 /* ===== Motion (มาตรฐานอนิเมชัน 4 ธ.ค.): only how things move — colours and layout stay as they were =====
    Sliding highlight: each group of choices (bottom menu, filter switches, courier chips, report tiles) gets one .mo-pill
    behind the chosen item; the item's own fill moves onto the pill so it can slide from the old choice to the new one. */
@@ -486,6 +523,11 @@ nav.tabs .in > .mo-pill{background:rgba(255,255,255,.1);box-shadow:inset 0 1px 0
   /* light / dark: colours ease over instead of snapping */
   body{transition:background-color .4s ease,color .4s ease}
   html.mo-theming *,html.mo-theming *::before,html.mo-theming *::after{transition:background-color .4s ease,color .4s ease,border-color .4s ease,fill .4s ease,stroke .4s ease!important}
+  /* calendar: the next month / the end-date step slides in */
+  @keyframes cal-in{from{opacity:0;transform:translate3d(10px,0,0)}to{opacity:1;transform:none}}
+  .cal-swap{animation:cal-in .5s cubic-bezier(.16,1,.3,1) both}
+  .cal-days button{transition:background-color .3s ease,color .3s ease,transform .45s cubic-bezier(.22,1,.36,1)}
+  .cal-days button:not(:disabled):active{transform:scale(.9);transition-duration:.12s}
   /* the login card rises in */
   .login:not([hidden]) .login-card{animation:mo-up .6s cubic-bezier(.22,1,.36,1) both}
 }
@@ -1133,6 +1175,8 @@ $('#loc').value = lsGet('tmws.loc') || '';
 renderWho();
 updateExpMsg();
 
+// 5 ธ.ค.: no pinch-zoom of the app (iOS ignores user-scalable=no in the viewport tag, so block the gesture too)
+['gesturestart', 'gesturechange'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
 // keep the field being typed in visible above the on-screen keyboard
 const isTextInput = el => el && el.matches && el.matches('input:not([type=checkbox]):not([type=file])');
 const keepVisible = () => { const a = document.activeElement; if (isTextInput(a)) a.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
@@ -2229,6 +2273,54 @@ function hoGoReport(o){
 // report period: f.from / f.to = 'YYYY-MM-DD' (local date); f.days = the quick button that set it (0 = picked by hand)
 const HO_REP_MAX_DAYS = 120;
 const hoYmd = ms => { const d = new Date(ms); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+// ---------- date range calendar (report filter) ----------
+// step 1 "เริ่มต้น": tap a day → step 2 "ถึง" opens by itself (days before the start are greyed) → tap a day → done.
+// Tapping "ถึงวันที่" starts at step 2 with the current start date. A tap outside or "ยกเลิก" changes nothing.
+const calYmd = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;
+function calLabel(ymd){ if (!ymd) return 'เลือกวันที่'; const [y, m, d] = ymd.split('-').map(Number); return `${d} ${TH_M[m - 1]} ${y + 543}`; }
+const TH_MONTH = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+function pickRange(start, from, to, min, max, done){
+  let step = start === 'to' ? 'to' : 'from', a = from || max, b = to || max;
+  let view = (step === 'to' ? b : a).slice(0, 7); // yyyy-mm shown
+  const md = openModal(`<div class="modal-head">เลือกช่วงวันที่</div><div class="modal-body cal">
+      <div class="seg cal-steps" role="group" aria-label="ขั้นตอน"><button type="button" data-step="from"></button><button type="button" data-step="to"></button></div>
+      <p class="hint cal-tip"></p>
+      <div class="cal-nav"><button type="button" class="ghost" data-mv="-1" aria-label="เดือนก่อน">‹</button><b class="cal-title"></b><button type="button" class="ghost" data-mv="1" aria-label="เดือนถัดไป">›</button></div>
+      <div class="cal-grid cal-wd">${['อา','จ','อ','พ','พฤ','ศ','ส'].map(w => `<span>${w}</span>`).join('')}</div>
+      <div class="cal-grid cal-days"></div>
+    </div><div class="modal-foot"><span style="flex:1"></span><button class="ghost" data-x>ยกเลิก</button></div>`);
+  const $m = q => md.el.querySelector(q);
+  $m('[data-x]').onclick = md.close;
+  function draw(fresh){
+    const [y, m] = view.split('-').map(Number), first = new Date(y, m - 1, 1).getDay(), n = new Date(y, m, 0).getDate();
+    md.el.querySelectorAll('[data-step]').forEach(x => {
+      x.setAttribute('aria-pressed', String(x.dataset.step === step));
+      x.innerHTML = `${x.dataset.step === 'from' ? 'เริ่มต้น' : 'ถึง'} <small>${calLabel(x.dataset.step === 'from' ? a : b)}</small>`;
+    });
+    $m('.cal-tip').textContent = step === 'from' ? 'แตะวันเริ่มต้น แล้วเลือกวันสิ้นสุดต่อ' : 'แตะวันสิ้นสุด แล้วระบบจะโหลดข้อมูลให้';
+    $m('.cal-title').textContent = `${TH_MONTH[m - 1]} ${y + 543}`;
+    $m('[data-mv="-1"]').disabled = view <= min.slice(0, 7);
+    $m('[data-mv="1"]').disabled = view >= max.slice(0, 7);
+    const lo = step === 'to' ? (a > min ? a : min) : min;
+    let html = '<span></span>'.repeat(first);
+    for (let d = 1; d <= n; d++) {
+      const k = calYmd(y, m - 1, d), off = k < lo || k > max, ends = k === a || k === b, mid = k > a && k < b;
+      html += `<button type="button" data-day="${k}" class="${ends ? 'on' : mid ? 'mid' : ''}${k === max ? ' today' : ''}"${off ? ' disabled' : ''}>${d}</button>`;
+    }
+    const days = $m('.cal-days'); days.innerHTML = html;
+    if (fresh) { days.classList.remove('cal-swap'); void days.offsetWidth; days.classList.add('cal-swap'); }
+  }
+  md.el.addEventListener('click', e => {
+    const t = e.target.closest('button'); if (!t || t.disabled) return;
+    if (t.dataset.mv) { const [y, m] = view.split('-').map(Number), d = new Date(y, m - 1 + Number(t.dataset.mv), 1); view = calYmd(d.getFullYear(), d.getMonth(), 1).slice(0, 7); draw(true); }
+    else if (t.dataset.step) { step = t.dataset.step; draw(false); }
+    else if (t.dataset.day) {
+      if (step === 'from') { a = t.dataset.day; if (b < a) b = a; step = 'to'; draw(true); } // → the end date, same month
+      else { b = t.dataset.day; draw(false); setTimeout(() => { md.close(); done(a, b); }, 220); } // a moment to see the choice
+    }
+  });
+  draw(false);
+}
 function hoSetDays(n){ const f = HO.f; f.days = n; f.to = hoYmd(Date.now()); f.from = hoYmd(Date.now() - (n - 1) * 864e5); }
 // days the server has to send back so the period is covered
 const hoDaysBack = () => Math.min(HO_REP_MAX_DAYS, Math.ceil((Date.now() - new Date(HO.f.from + 'T00:00:00').getTime()) / 864e5) + 1);
@@ -2275,8 +2367,8 @@ function renderHoReport(el){
   let html = hoTabs() + `<div class="card ho-filters">
     <div class="seg" role="group">${[[1, 'วันนี้'], [7, '7 วัน'], [30, '30 วัน']].map(([d, t]) => `<button type="button" data-days="${d}" aria-pressed="${f.days === d && f.to === today}">${t}</button>`).join('')}</div>
     <div class="ho-range">
-      <label class="field"><span>ตั้งแต่วันที่</span><input type="date" data-d="from" value="${f.from}" min="${minDay}" max="${today}"></label>
-      <label class="field"><span>ถึงวันที่</span><input type="date" data-d="to" value="${f.to}" min="${minDay}" max="${today}"></label>
+      <div class="field"><span>ตั้งแต่วันที่</span><button type="button" class="ho-date" data-pick="from">${calLabel(f.from)}</button></div>
+      <div class="field"><span>ถึงวันที่</span><button type="button" class="ho-date" data-pick="to">${calLabel(f.to)}</button></div>
     </div>
     <div class="ho-fgrid">
       <label class="field"><span>ขนส่ง</span><select data-f="carrier">${opts(carriers, f.carrier, 'ทุกขนส่ง')}</select></label>
@@ -2314,12 +2406,11 @@ function renderHoReport(el){
   hoBind(el);
   const reload = () => { if (!HO.rep || HO.rep.err || (HO.rep.days || 0) < hoDaysBack()) hoReportLoad(); else renderHo(); };
   el.querySelectorAll('[data-days]').forEach(b => b.onclick = () => { hoSetDays(Number(b.dataset.days)); reload(); });
-  el.querySelectorAll('input[data-d]').forEach(x => x.onchange = () => {
-    if (!x.value) return;
-    f[x.dataset.d] = x.value < minDay ? minDay : x.value > today ? today : x.value; f.days = 0;
-    if (f.from > f.to) [f.from, f.to] = x.dataset.d === 'from' ? [f.from, f.from] : [f.to, f.to]; // keep from ≤ to
-    reload();
-  });
+  // 5 ธ.ค.: dates are picked in a calendar — start date first, then it moves on to the end date by itself; the report loads once both are set
+  el.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => pickRange(b.dataset.pick, f.from, f.to, minDay, today, (from, to) => {
+    if (from === f.from && to === f.to) return;
+    f.from = from; f.to = to; f.days = 0; reload();
+  }));
   el.querySelectorAll('select[data-f]').forEach(x => x.onchange = () => { f[x.dataset.f] = x.value; renderHo(); });
   const qi = el.querySelector('input[data-f=q]');
   qi.oninput = () => { f.q = qi.value; renderHo(); };
@@ -2998,7 +3089,7 @@ async function loadProducts(){
 // 23 พ.ย.: a phone that keeps the app open (or added to the home screen) went on using an old copy of this page after an update.
 // The page now looks at the published copy every few minutes; a newer build → reload when nobody is in the middle of something,
 // otherwise a bar at the top to tap.
-const PAGE_BUILD = '2026-12-04.5';
+const PAGE_BUILD = '2026-12-05.1';
 let newBuild = '';
 async function checkPageBuild(){
   if (IN_GAS || location.protocol === 'file:') return;
