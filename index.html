@@ -559,6 +559,33 @@ function h(tag, props, ...kids){
 }
 const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+// 4 ธ.ค.: opening the app waited for one big answer (products ~2,800 rows + the round's counts) with a blank screen.
+// The last answer is kept on this phone and shown at once; the fresh one loads behind it (boot / bootFresh).
+// Removed when signed out. The token itself is not stored here, only a short tag of it.
+const BOOT_KEY = 'tmws.boot', BOOT_MAX_AGE = 3 * 864e5;
+const tokTag = t => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0).toString(36) + t.length; };
+const lsDel = k => { try { localStorage.removeItem(k); } catch {} };
+const lsJson = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
+const lsPut = (k, o) => { try { localStorage.setItem(k, JSON.stringify(o)); return true; } catch { lsDel(k); return false; } }; // storage full: no copy rather than a broken one
+const dayOf = ms => new Date(ms).toDateString();
+let bootProdRev = null;
+function bootSave(){
+  if (!S.me || !S.ready || !S.pin || !S.prodRev || !S.prodRaw) return;
+  const t = tokTag(S.pin);
+  if (bootProdRev !== S.prodRev && lsPut(BOOT_KEY + '.p', { t, rev: S.prodRev, list: S.prodRaw })) bootProdRev = S.prodRev; // the big part: written only when the list changed
+  lsPut(BOOT_KEY, { t, at: S.stale ? S.snapAt : Date.now(), roundId: S.roundId, me: S.me, version: S.version, productSync: S.productSync, rounds: S.rounds, counts: S.counts, rev: S.rev });
+  if (HO.list && !HO.stale) lsPut(BOOT_KEY + '.ho', { t, at: HO.listAt, list: HO.list });
+}
+function bootSaved(){
+  const b = lsJson(BOOT_KEY), p = lsJson(BOOT_KEY + '.p'), t = tokTag(S.pin);
+  if (!b || !p || b.t !== t || p.t !== t || !b.me || !Array.isArray(p.list) || !p.rev || !(Date.now() - b.at < BOOT_MAX_AGE)) return null;
+  const same = b.roundId === S.roundId && Array.isArray(b.rounds) && Array.isArray(b.counts);
+  const ho = lsJson(BOOT_KEY + '.ho');
+  bootProdRev = p.rev;
+  return { at: b.at, ho: ho && ho.t === t && ho.list && dayOf(ho.at) === dayOf(Date.now()) ? ho : null, // "today" figures of another day are not shown
+    init: { me: b.me, version: b.version, productSync: b.productSync, products: p.list, productsRev: p.rev, rounds: same ? b.rounds : null, counts: same ? b.counts : [], rev: same ? b.rev : '' } };
+}
+function bootForget(){ lsDel(BOOT_KEY); lsDel(BOOT_KEY + '.p'); lsDel(BOOT_KEY + '.ho'); bootProdRev = null; }
 
 // ---------- server calls ----------
 // inside Apps Script → google.script.run; hosted elsewhere → POST JSON to the /exec URL (text/plain keeps it a simple CORS request)
@@ -679,6 +706,7 @@ const myName = () => (S.me && (S.me.name || S.me.username)) || ''; // the signed
 
 // ---------- product database ----------
 function setProducts(list){
+  S.prodRaw = list;
   S.products = list.map(p => ({ ...p, key: p.sku || p.barcodes[0], hay: [p.sku, p.name, ...p.barcodes].join(' ').toLowerCase() }));
   S.byKey = new Map(); S.byCode = new Map();
   for (const p of S.products) {
@@ -741,7 +769,7 @@ function renderHeader(){
   if (S.ready && (!r || r.status !== 'open') && S.view === 'count')
     n.append(h('div', { class: 'notice' }, 'ตอนนี้ไม่มีรอบนับที่เปิดอยู่', h('div', {}, h('button', { class: 'ghost', type: 'button', onclick: () => setView('rounds'), text: 'ไปเปิดรอบนับ' }))));
   $('#save').disabled = !S.ready || !r || r.status !== 'open';
-  $('#sync').textContent = S.syncedAt ? `สินค้าในฐานข้อมูล ${num(S.products.length)} รายการ · อัปเดต ${new Date(S.syncedAt).toLocaleTimeString('th-TH')}` + (S.productSync ? ` · ซิงก์จาก JST ${fmtTime(S.productSync.at)}` : '') + (S.version ? ` · เซิร์ฟเวอร์ ${S.version}` : '') : '';
+  $('#sync').textContent = S.syncedAt ? `สินค้าในฐานข้อมูล ${num(S.products.length)} รายการ · ` + (S.stale ? `ข้อมูลเมื่อ ${fmtTime(S.syncedAt)} — กำลังอัปเดตล่าสุด…` : `อัปเดต ${new Date(S.syncedAt).toLocaleTimeString('th-TH')}`) + (S.productSync ? ` · ซิงก์จาก JST ${fmtTime(S.productSync.at)}` : '') + (S.version ? ` · เซิร์ฟเวอร์ ${S.version}` : '') : '';
 }
 
 // ---------- count: find & select product ----------
@@ -1624,7 +1652,7 @@ function selectRound(id){ S.roundId = id; lsSet('tmws.round', id); S.counts = []
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const ssGet = k => { try { return sessionStorage.getItem(k); } catch { return null; } };
 const ssSet = (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch {} };
-function saveToken(t, remember){ S.pin = t || ''; lsSet('tmws.token', remember && t ? t : ''); ssSet('tmws.token', t || null); }
+function saveToken(t, remember){ if (!t) bootForget(); S.pin = t || ''; lsSet('tmws.token', remember && t ? t : ''); ssSet('tmws.token', t || null); }
 const ROLE_NAME = { admin: 'ผู้ดูแลระบบ', user: 'ผู้ใช้งาน', handover: 'ผู้ส่งมอบสินค้า' };
 // server VERSION 'YYYY-MM-DD.N' compared as numbers ('…02.11' is newer than '…02.3'; plain text comparison got it wrong)
 function verAtLeast(v, min){
@@ -1940,7 +1968,7 @@ async function hoLoad(force){
   try { for (let t = 1; ; t++) { try {
     const r = await run('hoList', S.pin, HO.list && HO.list.rev || '');
     if (!(r && r.same)) HO.list = r;
-    HO.err = ''; HO.listAt = Date.now();
+    HO.err = ''; HO.listAt = Date.now(); HO.stale = false;
     const ck = HO.list.check;
     if (!ck || Date.now() - ck.at > 15 * 60e3) hoTick();
     break;
@@ -1976,8 +2004,9 @@ function renderHo(){
   const L = HO.list, el = $('#hoDash');
   if (HO.tab === 'report') return renderHoReport(el);
   if (!L) { if (hoPaint(el, HO.err ? `<div class="warnbox bad">${esc(HO.err)}</div><p><button class="ghost" data-act="reload">ลองใหม่</button></p>` : lbar('hoList', HO.retry > 1 ? `เชื่อมต่อไม่ได้ กำลังลองใหม่ (ครั้งที่ ${HO.retry})` : 'กำลังโหลดข้อมูลส่งมอบ'))) hoBind(el); if (!HO.err) hoLoad(true); return; }
+  if (HO.stale && !HO.staleAsked) { HO.staleAsked = true; hoLoad(true); } // kept copy on the screen: the fresh list is asked for at once (later tries: the normal poll)
   const st = L.stats || { today: 0, waiting: 0 }, ck = L.check;
-  let html = hoTabs() + `<button class="primary ho-start" type="button" data-act="start">📷 เริ่มสแกน</button>
+  let html = hoTabs() + (HO.stale && !HO.err ? lbar('hoList', HO.retry > 1 ? `เชื่อมต่อไม่ได้ กำลังลองใหม่ (ครั้งที่ ${HO.retry})` : 'กำลังอัปเดตข้อมูลล่าสุด') : '') + `<button class="primary ho-start" type="button" data-act="start">📷 เริ่มสแกน</button>
     <button class="ghost ho-start" type="button" data-act="sign" style="margin-top:8px">✍ ให้คนรถเซ็นรับ (ไม่บังคับ — เก็บเป็นหลักฐาน)</button>
     <p class="hint" style="text-align:center;margin:6px 0 14px">สแกนใบปะหน้าทุกกล่องที่ออกไปให้ขนส่ง ไม่ต้องแยกขนส่ง · ระบบเช็กกับ JST เองว่าขนส่งรับไปแล้วหรือยัง</p>
     <div class="kpis ho-kpis">
@@ -2755,7 +2784,7 @@ async function hoCheck(btn){
 let busy = false, polls = 0;
 /** apply a counts reply; returns true when the saved round is gone and another open round was picked (needs a reload) */
 function applyCounts(data){
-  S.syncedAt = Date.now(); S.error = ''; S.ready = true;
+  S.syncedAt = Date.now(); S.error = ''; S.ready = true; S.stale = false;
   if (data.same) return false;
   S.rev = data.rev || '';
   S.rounds = data.rounds;
@@ -2792,7 +2821,7 @@ async function loadProducts(){
 // 23 พ.ย.: a phone that keeps the app open (or added to the home screen) went on using an old copy of this page after an update.
 // The page now looks at the published copy every few minutes; a newer build → reload when nobody is in the middle of something,
 // otherwise a bar at the top to tap.
-const PAGE_BUILD = '2026-12-03.1';
+const PAGE_BUILD = '2026-12-04.1';
 let newBuild = '';
 async function checkPageBuild(){
   if (IN_GAS || location.protocol === 'file:') return;
@@ -2819,31 +2848,85 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 setTimeout(checkPageBuild, 4000);
 async function boot(){
   document.body.classList.add('locked');
-  // already signed in on this phone → one call opens the app (no separate bootstrap / counts calls)
+  const b0 = lsJson('tmws.boot0'); // what the sign-in screen needs, from the last visit
+  if (b0) { S.version = S.version || b0.version; S.canSignup = !!b0.signup; }
   if (S.pin) {
+    // 4 ธ.ค.: this phone has opened the app before → its last data is on the screen at once, the fresh data follows
+    const snap = bootSaved();
+    if (snap) {
+      if (snap.ho) { HO.list = snap.ho.list; HO.stale = true; }
+      startApp(snap.init, snap.at);
+      bootFresh();
+      return;
+    }
+    // already signed in on this phone → one call opens the app (no separate bootstrap / counts calls)
     try { return await startApp(await run('getInit', S.pin, S.roundId || '')); }
     catch (e) { if (e.message !== 'AUTH_REQUIRED') { /* fall back to the normal path below */ } }
   }
+  // the sign-in form no longer waits for the server when this phone has seen it before
+  if (b0 && !S.pin) { showLogin(); bootstrapLater(b0); return; }
   let b;
   try { b = await run('bootstrap'); }
   catch (e) { showLoginShell(`<div class="lg-err show">เชื่อมต่อระบบไม่สำเร็จ: ${esc(e.message)}</div><button class="primary" type="button" onclick="location.reload()">ลองใหม่</button>`); return; }
   S.version = b.version; S.canSignup = !!b.signup;
   if (b.needSetup) { showSetupNeeded(); return; }
+  lsSet('tmws.boot0', JSON.stringify({ version: b.version, signup: !!b.signup }));
   saveToken('', false);
   showLogin();
 }
-let timersOn = false;
-async function startApp(init){
+async function bootstrapLater(b0){
+  try {
+    const b = await run('bootstrap');
+    if (S.me) return; // signed in meanwhile
+    S.version = b.version; S.canSignup = !!b.signup;
+    if (b.needSetup) { lsDel('tmws.boot0'); showSetupNeeded(); return; }
+    lsSet('tmws.boot0', JSON.stringify({ version: b.version, signup: !!b.signup }));
+    // the form is redrawn only when what it offers changed and nothing has been typed into it
+    const pw = $('#lgPass'), lg = $('#login');
+    if ((b.version !== b0.version || !!b.signup !== !!b0.signup) && lg && pw && !pw.value && $('#lgBtn') && !$('#lgBtn').disabled) { lg.remove(); showLogin(); }
+  } catch {} // the sign-in call itself will say so if the server cannot be reached
+}
+// fresh data behind the kept copy (same single call as a normal start)
+async function bootFresh(){
+  for (let t = 1; t <= 3; t++) {
+    try {
+      const init = await run('getInit', S.pin, S.roundId || '');
+      if (!S.me) return;
+      applyInit(init);
+      S.stale = false;
+      if (init.rounds && applyCounts(init)) await refresh(true); else render();
+      bootSave();
+      return;
+    } catch (e) {
+      if (e.message === 'AUTH_REQUIRED') { authLost(); return; }
+      if (!RETRYABLE.test(e.message || '')) return; // the 8-second sync keeps trying and shows its own message
+      await new Promise(res => setTimeout(res, 2000 * t));
+    }
+  }
+}
+function applyInit(init){
   S.me = init.me; S.version = init.version || S.version; S.productSync = init.productSync || null;
-  setProducts(init.products); S.prodRev = init.productsRev || '';
-  const lg = $('#login'); if (lg) lg.remove();
-  document.body.classList.remove('locked');
+  if (!init.productsRev || init.productsRev !== S.prodRev || !S.products.length) setProducts(init.products); // same list as on the screen: not rebuilt
+  S.prodRev = init.productsRev || '';
   renderMe(); renderWho();
   document.body.classList.toggle('ho-only', hoOnly());
   if (hoOnly()) document.body.classList.add('v-ho');
-  if (hoOnly()) setView('ho');
-  // newer servers send the round's counts with init; older ones need the extra call
-  if (init.rounds && !applyCounts(init)) render(); else await refresh(true);
+  if (hoOnly() && S.view !== 'ho') setView('ho');
+}
+let timersOn = false;
+async function startApp(init, snapAt){
+  applyInit(init);
+  const lg = $('#login'); if (lg) lg.remove();
+  document.body.classList.remove('locked');
+  if (snapAt) {
+    if (init.rounds) applyCounts(init);
+    S.ready = true; S.syncedAt = S.snapAt = snapAt; S.stale = true;
+    render();
+  } else {
+    // newer servers send the round's counts with init; older ones need the extra call
+    if (init.rounds && !applyCounts(init)) render(); else await refresh(true);
+    bootSave();
+  }
   if (!timersOn) {
     timersOn = true;
     // 16 พ.ย.: on the handover tab only the handover data is polled (stock-count data was also read every 8 s by every phone there)
@@ -2854,7 +2937,8 @@ async function startApp(init){
 // keep the phone screen on while counting
 async function wake(){ try { if (navigator.wakeLock && document.visibilityState === 'visible') await navigator.wakeLock.request('screen'); } catch {} }
 document.addEventListener('pointerdown', wake, { once: true });
-document.addEventListener('visibilitychange', () => { wake(); if (document.visibilityState === 'visible' && S.ready && S.me) refresh(); });
+document.addEventListener('visibilitychange', () => { wake(); if (document.visibilityState === 'visible' && S.ready && S.me) refresh(); else if (document.visibilityState === 'hidden') bootSave(); });
+window.addEventListener('pagehide', bootSave);
 
 boot();
 })();
