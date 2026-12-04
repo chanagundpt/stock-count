@@ -2998,7 +2998,7 @@ async function loadProducts(){
 // 23 พ.ย.: a phone that keeps the app open (or added to the home screen) went on using an old copy of this page after an update.
 // The page now looks at the published copy every few minutes; a newer build → reload when nobody is in the middle of something,
 // otherwise a bar at the top to tap.
-const PAGE_BUILD = '2026-12-04.4';
+const PAGE_BUILD = '2026-12-04.5';
 let newBuild = '';
 async function checkPageBuild(){
   if (IN_GAS || location.protocol === 'file:') return;
@@ -3093,6 +3093,9 @@ function applyInit(init){
 let timersOn = false;
 async function startApp(init, snapAt){
   applyInit(init);
+  // 4 ธ.ค.: the app opens on the handover tab (ส่งมอบ is first in the menu). Only on the first start of the page,
+  // so signing in again after a session timeout leaves the user where they were.
+  if (!timersOn && S.view === 'count') setView('ho');
   const lg = $('#login'); if (lg) lg.remove();
   document.body.classList.remove('locked');
   if (snapAt) {
