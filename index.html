@@ -969,7 +969,7 @@ function renderHeader(){
   if (S.error) n.append(h('div', { class: 'notice', text: S.error }));
   if (S.ready && (!r || r.status !== 'open') && S.view === 'count')
     n.append(h('div', { class: 'notice' }, 'ตอนนี้ไม่มีรอบนับที่เปิดอยู่', h('div', {}, h('button', { class: 'ghost', type: 'button', onclick: () => setView('rounds'), text: 'ไปเปิดรอบนับ' }))));
-  $('#save').disabled = !S.ready || !r || r.status !== 'open';
+  $('#save').disabled = !!S.saving || !S.ready || !r || r.status !== 'open'; // stays off while a save is on its way (the 8-second sync used to switch it back on)
   $('#sync').textContent = S.syncedAt ? `สินค้าในฐานข้อมูล ${num(S.products.length)} รายการ · ` + (S.stale ? `ข้อมูลเมื่อ ${fmtTime(S.syncedAt)} — กำลังอัปเดตล่าสุด…` : `อัปเดต ${new Date(S.syncedAt).toLocaleTimeString('th-TH')}`) + (S.productSync ? ` · ซิงก์จาก JST ${fmtTime(S.productSync.at)}` : '') + (S.version ? ` · เซิร์ฟเวอร์ ${S.version}` : '') : '';
 }
 
@@ -1443,6 +1443,7 @@ function showWarn(items, cls, foot){
 }
 $('#countForm').addEventListener('submit', async e => {
   e.preventDefault();
+  if (S.saving) return; // 11 ธ.ค.: Enter pressed twice (or a scanner gun's Enter) sent the same count twice while the first was still on its way
   const r = curRound();
   if (!r || r.status !== 'open') { showWarn(['ยังไม่มีรอบนับที่เปิดอยู่'], 'bad', 'บันทึกไม่ได้'); return; }
   const sel = S.sel, me = myName(), loc = $('#loc').value.trim().toUpperCase(), qty = Number($('#qty').value), lot = $('#lot').value.trim().toUpperCase();
@@ -1463,7 +1464,7 @@ $('#countForm').addEventListener('submit', async e => {
   const key = JSON.stringify([sel.key, qty, exp, loc]);
   if (soft.length && S.confirmKey !== key) { S.confirmKey = key; showWarn(soft, '', 'ตรวจสอบก่อนบันทึก ถ้าถูกต้องแล้ว กด "บันทึกการนับ" อีกครั้ง'); return; }
   S.confirmKey = null; $('#warn').replaceChildren();
-  const btn = $('#save'); btn.disabled = true; btn.textContent = 'กำลังบันทึก…';
+  const btn = $('#save'); S.saving = true; btn.disabled = true; btn.textContent = 'กำลังบันทึก…';
   const before = countsFor(sel.key).reduce((a, c) => a + c.qty, 0);
   const label = sel.isNew ? newName : (sel.name || sel.key);
   // the JST stock shown on screen is saved with the count, so reports compare with the stock at count time (server fills it in if not loaded yet)
@@ -1473,7 +1474,7 @@ $('#countForm').addEventListener('submit', async e => {
     const saved = await run('addCount', {
       round: r.id, sku: sel.sku || sel.key, barcode: sel.barcode, name: sel.isNew ? newName : sel.name, isNew: sel.isNew,
       qty, exp, lot, loc, counter: me, jst }, S.pin);
-    S.counts.push(saved);
+    if (!S.counts.some(c => c.id === saved.id)) S.counts.push(saved); // the 8-second sync may have brought this row in already: adding it again doubled the total on this phone
     if (sel.isNew) loadProducts();
     toast(`บันทึกแล้ว ${label} +${num(qty)} → รวม ${num(before + qty)} ชิ้น`);
     try { navigator.vibrate && navigator.vibrate(40); } catch {}
@@ -1481,7 +1482,7 @@ $('#countForm').addEventListener('submit', async e => {
     S.sel = null; updateExpMsg(); render(); $('#code').focus();
   } catch (err) {
     showWarn([errMsg(err)], 'bad', 'บันทึกไม่สำเร็จ ข้อมูลยังอยู่ในฟอร์ม ลองกดบันทึกอีกครั้ง');
-  } finally { btn.textContent = 'บันทึกการนับ'; renderHeader(); }
+  } finally { S.saving = false; btn.textContent = 'บันทึกการนับ'; renderHeader(); }
 });
 function errMsg(e){
   const m = (e && e.message) || '';
@@ -3075,7 +3076,9 @@ async function refresh(force){
     if (hoOnly()) { S.ready = true; return; } // no counting rounds for this role
     // every 6th poll (~48 s) reloads everything, so rows edited by hand in the sheet still show up
     const rev = force || ++polls % 40 === 0 ? '' : (S.rev || ''); // full reload ~every 5 min (catches rows edited by hand in the sheet)
-    const data = await run('getCounts', S.roundId || '', S.pin, rev);
+    const rid = S.roundId, data = await run('getCounts', rid || '', S.pin, rev);
+    // 11 ธ.ค.: another round was chosen / opened while this answer was on its way — it belongs to the old round, ask again for the new one
+    if (rid !== S.roundId) { S.rev = ''; busy = false; return await refresh(true); }
     if (applyCounts(data)) { busy = false; return await refresh(true); }
   } catch (e) {
     if (e.message === 'AUTH_REQUIRED') { authLost(); return; }
@@ -3094,7 +3097,7 @@ async function loadProducts(){
 // 23 พ.ย.: a phone that keeps the app open (or added to the home screen) went on using an old copy of this page after an update.
 // The page now looks at the published copy every few minutes; a newer build → reload when nobody is in the middle of something,
 // otherwise a bar at the top to tap.
-const PAGE_BUILD = '2026-12-05.1';
+const PAGE_BUILD = '2026-12-11.1';
 let newBuild = '';
 async function checkPageBuild(){
   if (IN_GAS || location.protocol === 'file:') return;
