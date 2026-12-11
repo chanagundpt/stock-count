@@ -2826,7 +2826,7 @@ async function loadProducts(){
 // 23 พ.ย.: a phone that keeps the app open (or added to the home screen) went on using an old copy of this page after an update.
 // The page now looks at the published copy every few minutes; a newer build → reload when nobody is in the middle of something,
 // otherwise a bar at the top to tap.
-const PAGE_BUILD = '2026-12-11.1', PAGE_AT = '11 ธ.ค. 11:09';
+const PAGE_BUILD = '2026-12-11.1', PAGE_AT = '11 ธ.ค. 18:09';
 let newBuild = '', newAt = '', buildAsked = false;
 const reloadBuild = () => location.replace(location.pathname + '?v=' + encodeURIComponent(newBuild));
 async function checkPageBuild(){
