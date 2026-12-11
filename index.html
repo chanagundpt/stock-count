@@ -2028,6 +2028,16 @@ function hoPoll(){
   hoTick(); flushClientLog();
   if (HO.cur) { if (!HO.signing && Date.now() - (HO.curAt || 0) >= 15e3) hoReloadCur(); hoIdxLoad(false); hoMissLoad(false); }
   else if (HO.tab !== 'report') { hoLoad(false); hoMissLoad(false); }
+  else hoGapAuto();
+}
+// 11 ธ.ค. (ผู้ใช้ขอ): "ไม่ได้สแกนส่งมอบ" ของวันนี้อัปเดตเองขณะเปิดรายงานค้างไว้ — ทุก 10 นาที เฉพาะช่วง "วันนี้" วันเดียว
+// (วันที่ผ่านไปแล้วนิ่งแล้ว ไม่ต้องคำนวณซ้ำ); เซิร์ฟเวอร์คำนวณทีละครั้ง เครื่องอื่นได้ผลที่เก็บไว้
+function hoGapAuto(){
+  const g = HO.gap, d = g && g.data, r = hoGapRange(), today = hoYmd(Date.now());
+  if (!d || g.loading || g.key !== hoGapKey() || r.from !== today || r.to !== today) return;
+  if (Date.now() - (d.at || 0) < 10 * 60e3 || Date.now() - (HO.gapAutoAt || 0) < 10 * 60e3) return;
+  HO.gapAutoAt = Date.now();
+  hoGapLoad(false);
 }
 
 function renderHo(){
@@ -2992,7 +3002,7 @@ async function loadProducts(){
 // 23 พ.ย.: a phone that keeps the app open (or added to the home screen) went on using an old copy of this page after an update.
 // The page now looks at the published copy every few minutes; a newer build → reload when nobody is in the middle of something,
 // otherwise a bar at the top to tap.
-const PAGE_BUILD = '2026-12-11.4', PAGE_AT = '11 ธ.ค. 21:45';
+const PAGE_BUILD = '2026-12-11.5', PAGE_AT = '11 ธ.ค. 22:05';
 let newBuild = '', newAt = '', buildAsked = false;
 const reloadBuild = () => location.replace(location.pathname + '?v=' + encodeURIComponent(newBuild));
 async function checkPageBuild(){
