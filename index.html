@@ -259,6 +259,14 @@ button.item.ho-row{all:unset;box-sizing:border-box;display:flex;gap:10px;align-i
 button.item.ho-row:first-child{border-top:0}
 button.item.ho-row:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
 .ho-head{display:flex;align-items:center;gap:12px;justify-content:space-between}
+/* 12 ธ.ค.: คิวรอส่ง + กล่องที่ JST จัดส่งแล้วแต่ยังไม่ได้สแกน */
+.ho-q{margin:10px 0 0;padding:9px 12px;border-radius:10px;border-left:4px solid var(--warn);background:var(--warn-soft);color:var(--ink);font-size:14px;font-weight:600}
+.ho-q.bad{border-color:var(--bad);background:var(--bad-soft)}
+.ho-missbar{all:unset;box-sizing:border-box;display:block;width:100%;min-height:44px;margin-top:10px;padding:10px 12px;border-radius:10px;border-left:4px solid var(--bad);background:var(--bad-soft);color:var(--ink);font-size:14px;line-height:1.45;cursor:pointer}
+.ho-missbar.ok{border-color:var(--ok);background:var(--ok-soft);cursor:default}
+.ho-missbar .n{font-size:20px;color:var(--bad)}
+.ho-missbar .by{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.ho-missbar:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .ho-n{display:flex;align-items:baseline;gap:4px;color:var(--accent)}
 .ho-n .mono{font-size:40px;font-weight:600;line-height:1}
 .ho-n small{font-size:14px;font-weight:600}
@@ -465,6 +473,7 @@ button.ho-start,#hoClose{width:100%;white-space:normal;line-height:1.35}
       <div class="row" style="margin-bottom:10px"><button type="button" class="ghost" id="hoBackBtn">← กลับ</button></div>
       <div class="card">
         <div class="ho-head" id="hoHead"></div>
+        <div id="hoQ"></div><div id="hoMissBox"></div>
         <form id="hoForm" autocomplete="off" novalidate>
           <div class="row">
             <input id="hoCode" type="search" class="big mono" placeholder="สแกน / พิมพ์เลขพัสดุ" enterkeyhint="done" autocomplete="off" autocapitalize="characters">
@@ -474,7 +483,7 @@ button.ho-start,#hoClose{width:100%;white-space:normal;line-height:1.35}
           </div>
         </form>
         <p id="hoMsg" class="hint">สแกนบาร์โค้ดเลขพัสดุบนใบปะหน้าทุกกล่องที่ส่งออก · กล้องสแกนต่อเนื่องได้ไม่ต้องกดใหม่</p>
-        <p class="hint ok" style="margin-top:-4px">✓ รับเฉพาะเลข tracking / เลข order ที่เจอใน JST · บันทึกเข้ารายงานทันที ไม่ต้องกดยืนยัน — สแกนเสร็จปิดแอปหรือกด ← กลับ ได้เลย</p>
+        <p class="hint ok" style="margin-top:-4px">✓ รับเฉพาะเลข tracking / เลข order ที่เจอใน JST · ขึ้น "พบใน JST" = บันทึกแล้ว ไม่ต้องกดยืนยัน · สัญญาณหลุด/JST ไม่ตอบ: กล่องที่สแกนเก็บไว้ในเครื่อง ระบบส่งให้เองเมื่อกลับมา (ปิดแอปแล้วเปิดใหม่ก็ส่งต่อให้)</p>
         <button type="button" class="ghost" id="hoClose" disabled>✍ ให้คนรถเซ็นรับ (ไม่บังคับ — เก็บเป็นหลักฐาน)</button>
         <button type="button" class="ghost danger" id="hoCancel" hidden>ยกเลิกรอบนี้</button>
       </div>
@@ -1957,7 +1966,7 @@ $('#meBtn').addEventListener('click', openUserMenu);
 // สแกนทุกกล่องตอนยกให้ขนส่ง → คนรถเซ็น + ถ่ายรูป = ใบส่งมอบ; ระบบเช็กกับ JST ทุก 15 นาทีว่าขนส่งสแกนรับแล้วหรือยัง
 // การสแกนส่งเข้าคิวทีละรายการ (ไม่ต้องรอเซิร์ฟเวอร์ตอบก่อนสแกนกล่องถัดไป)
 const HO = { list: null, loading: false, err: '', cur: null, items: [], pumping: false, listAt: 0, msg: null,
-  tab: 'home', rep: null, repLoading: false, rejected: new Map(), idx: new Map(), idxAt: 0, idxLoading: false, tickAt: 0, ticking: false, f: { days: 1, carrier: '', shop: '', status: '', q: '' } };
+  tab: 'home', rep: null, repLoading: false, rejected: new Map(), idx: new Map(), idxAt: 0, idxLoading: false, tickAt: 0, ticking: false, rid: '', done: new Set(), miss: null, missAt: 0, missLoading: false, missOff: false, f: { days: 1, carrier: '', shop: '', status: '', q: '' } };
 const hoTime = ms => ms ? fmtTime(ms) : '-';
 const hoHours = ms => Math.max(0, Math.floor((Date.now() - ms) / 3600e3));
 function hoJstPill(p, alertHours){
@@ -1999,8 +2008,8 @@ async function hoTick(){
 // 16 พ.ย.: every phone asked every 8 s even while the last answer had not come back — the requests piled up when many phones were open
 function hoPoll(){
   hoTick(); flushClientLog();
-  if (HO.cur) { if (!HO.signing && Date.now() - (HO.curAt || 0) >= 15e3) hoReloadCur(); hoIdxLoad(false); }
-  else if (HO.tab !== 'report') hoLoad(false);
+  if (HO.cur) { if (!HO.signing && Date.now() - (HO.curAt || 0) >= 15e3) hoReloadCur(); hoIdxLoad(false); hoMissLoad(false); }
+  else if (HO.tab !== 'report') { hoLoad(false); hoMissLoad(false); }
 }
 
 function renderHo(){
@@ -2011,7 +2020,8 @@ function renderHo(){
   if (!L) { if (hoPaint(el, HO.err ? `<div class="warnbox bad">${esc(HO.err)}</div><p><button class="ghost" data-act="reload">ลองใหม่</button></p>` : lbar('hoList', HO.retry > 1 ? `เชื่อมต่อไม่ได้ กำลังลองใหม่ (ครั้งที่ ${HO.retry})` : 'กำลังโหลดข้อมูลส่งมอบ'))) hoBind(el); if (!HO.err) hoLoad(true); return; }
   if (HO.stale && !HO.staleAsked) { HO.staleAsked = true; hoLoad(true); } // kept copy on the screen: the fresh list is asked for at once (later tries: the normal poll)
   const st = L.stats || { today: 0, waiting: 0 }, ck = L.check;
-  let html = hoTabs() + (HO.stale && !HO.err ? lbar('hoList', HO.retry > 1 ? `เชื่อมต่อไม่ได้ กำลังลองใหม่ (ครั้งที่ ${HO.retry})` : 'กำลังอัปเดตข้อมูลล่าสุด') : '') + `<button class="primary ho-start" type="button" data-act="start">📷 เริ่มสแกน</button>
+  if (!HO.miss && !HO.missOff && !HO.missAt) hoMissLoad(false); // first visit: the not-scanned count at once (then with the poll)
+  let html = hoTabs() + hoQLine() + hoMissBar() + (HO.stale && !HO.err ? lbar('hoList', HO.retry > 1 ? `เชื่อมต่อไม่ได้ กำลังลองใหม่ (ครั้งที่ ${HO.retry})` : 'กำลังอัปเดตข้อมูลล่าสุด') : '') + `<button class="primary ho-start" type="button" data-act="start">📷 เริ่มสแกน</button>
     <button class="ghost ho-start" type="button" data-act="sign" style="margin-top:8px">✍ ให้คนรถเซ็นรับ (ไม่บังคับ — เก็บเป็นหลักฐาน)</button>
     <p class="hint" style="text-align:center;margin:6px 0 14px">สแกนใบปะหน้าทุกกล่องที่ออกไปให้ขนส่ง ไม่ต้องแยกขนส่ง · ระบบเช็กกับ JST เองว่าขนส่งรับไปแล้วหรือยัง</p>
     <div class="kpis ho-kpis">
@@ -2262,6 +2272,7 @@ function hoBind(el){
     else if (a === 'follow') hoFollowDlg(HO.list.issues.concat(HO.list.unmatched || []).find(p => p.id === id));
     else if (a === 'check') hoCheck(b);
     else if (a === 'reload') hoLoad(true);
+    else if (a === 'miss') hoMissDlg('');
   });
 }
 // parcels waiting for pickup in JST (server rebuilds the list every 15 min): a scanned number found here gets its result at once
@@ -2304,17 +2315,18 @@ async function hoQuickStart(btn){
   try {
     // the server hands back today's shared round (everyone scans into it), so earlier scans show up too
     hoIdxLoad(true);
-    HO.cur = await run('hoStart', S.pin, ''); HO.items = []; HO.msg = null; HO.listAt = 0;
+    HO.cur = await run('hoStart', S.pin, ''); HO.items = hoPend(); HO.msg = null; HO.listAt = 0;
     renderHo(); window.scrollTo(0, 0);
-    scanFor = 'ho'; openScanner(); hoReloadCur();
+    scanFor = 'ho'; openScanner(); hoReloadCur(); hoMissLoad(true); hoPump();
   } catch (e) { toast(errMsg(e)); btn.disabled = false; btn.textContent = '📷 เริ่มสแกน'; }
 }
 // driver sign-off from the home screen: open today's round (no camera) and go straight to the signature form
 async function hoSignStart(btn){
   const label = btn.textContent; btn.disabled = true; btn.textContent = 'กำลังโหลด…';
   try {
-    HO.cur = await run('hoStart', S.pin, ''); HO.items = []; HO.msg = null; HO.listAt = 0;
+    HO.cur = await run('hoStart', S.pin, ''); HO.items = hoPend(); HO.msg = null; HO.listAt = 0;
     renderHo(); window.scrollTo(0, 0);
+    hoMissLoad(true);
     await hoReloadCur();
     if (!HO.cur) return;
     if (hoCount()) hoCloseDlg(); else toast('วันนี้ยังไม่มีพัสดุที่สแกน — สแกนก่อนแล้วค่อยให้คนรถเซ็น');
@@ -2325,7 +2337,7 @@ const hoTabs = () => `<div class="seg ho-tabs" role="tablist">${[['home', 'ส�
   `<button type="button" data-act="tab" data-tab="${k}" aria-pressed="${HO.tab === k}">${t}</button>`).join('')}</div>`;
 async function hoOpen(id){
   const h = HO.list && HO.list.handovers.find(x => x.id === id);
-  HO.cur = h || { id, carrier: '', status: 'open' }; HO.items = []; HO.msg = { cls: '', text: 'กำลังโหลดรายการ…' };
+  HO.cur = h || { id, carrier: '', status: 'open' }; HO.items = hoPend(); HO.msg = { cls: '', text: 'กำลังโหลดรายการ…' };
   renderHo(); window.scrollTo(0, 0);
   await hoReloadCur();
   HO.msg = null; renderHoScan();
@@ -2360,8 +2372,93 @@ async function hoReloadCur(force){
   }
   if (HO.cur === cur) renderHoScan();
 }
-function hoBack(){ HO.cur = null; HO.items = []; HO.listAt = 0; HO.curRev = ''; renderHo(); hoLoad(true); window.scrollTo(0, 0); }
+// 12 ธ.ค.: กลับหน้าแรกแล้วกล่องที่ยังส่งไม่เสร็จไม่หาย (เดิมล้างทิ้งทั้งหมด = สแกนแล้วแต่ไม่เข้าระบบ) — ส่งต่อเบื้องหลัง
+function hoBack(){ HO.cur = null; HO.items = hoPend(); HO.listAt = 0; HO.curRev = ''; renderHo(); hoLoad(true); window.scrollTo(0, 0); }
 const hoCount = () => HO.items.filter(p => p.state !== 'error').length;
+// ---- 12 ธ.ค. (ผู้ใช้: ออเดอร์หลุดการสแกนส่งมอบเยอะ) ----
+// กล่องที่สแกนแล้วยังเข้าระบบไม่สำเร็จ เก็บในเครื่อง (localStorage) จนเซิร์ฟเวอร์รับ: กดกลับ / ปิดแอป / สัญญาณหลุด / JST ไม่ตอบ ไม่หาย — เปิดแอปใหม่ส่งต่อให้เอง
+const HOQ_KEY = 'tmws.hoq';
+const hoPend = () => HO.items.filter(p => p.state === 'sending' || p.state === 'error');
+function hoQSave(){
+  const q = hoPend().map(p => ({ send: p.send || p.tracking, tracking: p.tracking, scanCode: p.scanCode || '', at: p.at, by: p.by, carrier: p.carrier || '', fast: !!p.fast, state: p.state, err: p.err || '' }));
+  if (q.length) lsSet(HOQ_KEY, JSON.stringify(q)); else lsDel(HOQ_KEY);
+}
+function hoQLoad(){
+  let q; try { q = JSON.parse(lsGet(HOQ_KEY) || '[]'); } catch { q = []; }
+  if (Array.isArray(q) && q.length) {
+    const have = new Set(HO.items.map(p => p.send || p.tracking));
+    // ของเก่าที่ค้างในเครื่องลองส่งใหม่ทั้งหมด (รวมที่เคยขึ้น "ไม่ได้บันทึก") — ต่อท้าย = ส่งก่อน (เก่าสุดก่อน)
+    q.forEach(x => { if (x && x.send && !have.has(x.send)) { have.add(x.send); HO.items.push({ id: 'tmp-' + x.send, send: x.send, tracking: x.tracking || x.send, scanCode: x.scanCode || '',
+      at: x.at || Date.now(), by: x.by || myName(), carrier: x.carrier || '', fast: !!x.fast, state: 'sending', resumed: true }); } });
+    if (HO.cur) renderHoScan(); else if (S.view === 'ho' && HO.tab !== 'report') renderHo();
+  }
+  hoPump();
+}
+// line shown on the scan screen and the home screen while boxes wait to be sent
+function hoQLine(){
+  const q = HO.items.filter(p => p.state === 'sending'), bad = HO.items.filter(p => p.state === 'error').length;
+  if (!q.length && !bad) return '';
+  const jst = q.filter(p => p.jstWait).length, net = q.filter(p => p.offline).length;
+  return `<div class="ho-q${bad ? ' bad' : ''}">⏳ สแกนแล้ว รอส่งเข้าระบบ ${num(q.length)} กล่อง${net ? ` · ไม่มีสัญญาณ ${num(net)}` : ''}${jst ? ` · JST ไม่ตอบ ${num(jst)} (แยกกล่องไว้ก่อน)` : ''}${bad ? ` · ❗ ไม่ได้บันทึก ${num(bad)} — ดูรายการสีแดง` : ''}
+    <div style="font-weight:400;font-size:13px;color:var(--muted)">เก็บไว้ในเครื่องแล้ว ระบบส่งให้เองอัตโนมัติ — ปิดแอปได้ เปิดใหม่จะส่งต่อ</div></div>`;
+}
+// ---- กล่องที่ JST จัดส่งแล้ว รอขนส่งรับ แต่ยังไม่มีใครสแกน (เซิร์ฟเวอร์ hoMissing) — ลดลงทันทีเมื่อเครื่องนี้สแกน ----
+const hoCk = n => carrierKey(n) || String(n || '').trim().toLowerCase();
+async function hoMissLoad(force){
+  if (HO.missOff || HO.missLoading || !S.pin || (!force && Date.now() - HO.missAt < 60e3)) return;
+  HO.missLoading = true; HO.missAt = Date.now();
+  try { const r = await run('hoMissing', S.pin); if (r && Array.isArray(r.list)) { HO.miss = r; HO.missErr = ''; if (r.stale) hoIdxBuild(); } }
+  catch (e) { if (/unknown function/.test(e.message || '')) HO.missOff = true; else HO.missErr = errMsg(e); } // server not updated yet: nothing is shown
+  finally {
+    HO.missLoading = false;
+    if (HO.cur) renderHoScan(); else if (S.view === 'ho' && HO.tab !== 'report') renderHo();
+  }
+}
+function hoMissRows(){
+  const M = HO.miss; if (!M || !M.at) return null;
+  const seen = new Set(HO.done);
+  HO.items.forEach(p => { if (p.state !== 'error') [p.send, p.tracking, p.scanCode, p.orderId].forEach(x => { if (x) seen.add(String(x)); }); });
+  return M.list.filter(x => !seen.has(x[0]) && !(x[1] && seen.has(x[1])) && !(x[2] && seen.has(x[2])));
+}
+const hoMissFor = c => (hoMissRows() || []).filter(x => hoCk(x[3]) === hoCk(c));
+function hoMissGroups(rows){
+  const g = new Map();
+  rows.forEach(x => { const k = hoCk(x[3]), v = g.get(k) || { key: k, name: x[3] || 'ไม่ทราบขนส่ง', n: 0 }; v.n++; g.set(k, v); });
+  return [...g.values()].sort((a, b) => b.n - a.n);
+}
+function hoMissBar(){
+  const rows = hoMissRows();
+  if (HO.missOff || !rows) return '';
+  const at = `ข้อมูล JST ${fmtTime(HO.miss.at)}${HO.miss.stale ? ' (กำลังอัปเดต)' : ''}`;
+  if (!rows.length) return `<div class="ho-missbar ok">✓ สแกนครบทุกกล่องที่ JST จัดส่งแล้ว รอขนส่งรับ<span class="by">${at}</span></div>`;
+  return `<button type="button" class="ho-missbar" data-act="miss" data-miss>⚠ ยังไม่ได้สแกน <b class="n">${num(rows.length)}</b> กล่อง — JST จัดส่งแล้ว รอขนส่งรับ · <u>แตะดูรายการ</u>
+    <span class="by">${hoMissGroups(rows).map(g => esc(g.name) + ' ' + num(g.n)).join(' · ')} · ${at}</span></button>`;
+}
+function hoMissDlg(only){
+  let f = only ? hoCk(only) : '';
+  const md = openModal(`<div class="modal-head">ยังไม่ได้สแกนส่งมอบ</div><div class="modal-body">
+    <p class="hint">กล่องที่ JST จัดส่งแล้ว (ตรวจออเดอร์แล้ว) และรอขนส่งรับ แต่ยังไม่มีใครสแกน — หากล่องให้เจอแล้วสแกนก่อนคนรถออก
+    ถ้าคนรถรับไปโดยไม่ได้สแกน กล่องจะหลุดไปอยู่ใน "✕ ไม่ได้สแกนส่งมอบ" ในรายงาน</p>
+    <div class="chips" id="hoMissPick"></div><p class="hint" id="hoMissN" style="margin:8px 0 6px"></p><div id="hoMissRows"></div></div>
+    <div class="modal-foot"><span style="flex:1"></span><button class="ghost" data-x>ปิด</button></div>`, true);
+  const q = sel => md.el.querySelector(sel);
+  const draw = () => {
+    const rows = hoMissRows() || [], gs = hoMissGroups(rows);
+    if (f && !gs.some(g => g.key === f)) gs.push({ key: f, name: only || f, n: 0 });
+    q('#hoMissPick').innerHTML = [{ key: '', name: 'ทั้งหมด', n: rows.length }].concat(gs).map(g =>
+      `<button type="button" class="chip${g.key === f ? ' on' : ''}" data-k="${esc(g.key)}">${esc(g.name)} <b>${num(g.n)}</b></button>`).join('');
+    q('#hoMissPick').querySelectorAll('[data-k]').forEach(b => b.onclick = () => { f = b.dataset.k; draw(); });
+    const list = rows.filter(x => !f || hoCk(x[3]) === f).sort((a, b) => hoCk(a[3]).localeCompare(hoCk(b[3])) || (a[5] || '').localeCompare(b[5] || ''));
+    q('#hoMissN').textContent = HO.miss ? `${num(list.length)} กล่อง · ข้อมูล JST ${fmtTime(HO.miss.at)}` : '';
+    q('#hoMissRows').innerHTML = list.length ? `<div class="list">` + list.slice(0, 500).map(x => `<div class="item"><div class="main">
+        <div class="t1"><b class="mono">${esc(x[0])}</b><span class="pill bad">ยังไม่ได้สแกน</span></div>
+        <div class="t2"><b>${esc(x[3] || 'ไม่ทราบขนส่ง')}</b>${x[4] ? ' · ' + esc(x[4]) : ''}${x[1] ? ' · ออเดอร์ ' + esc(x[1]) : ''}${x[2] ? ' · ' + esc(x[2]) : ''}${x[5] ? ' · จัดส่งใน JST ' + esc(x[5].slice(5)) : ''}</div></div></div>`).join('') + `</div>`
+      + (list.length > 500 ? `<p class="hint">แสดง 500 จาก ${num(list.length)} — เลือกขนส่งเพื่อดูแยก</p>` : '')
+      : `<div class="empty" style="color:var(--ok)">✓ ไม่มีกล่องค้าง${f ? 'ของขนส่งนี้' : ''}</div>`;
+  };
+  draw();
+  q('[data-x]').onclick = () => md.close();
+}
 /** parcels in the open round grouped by courier: [{key, name, n}] (key '' = courier not known yet) */
 function hoGroups(){
   const g = new Map();
@@ -2414,7 +2511,7 @@ function hoAdd(raw, fromCam){
     state: 'sending', fast: !!hit, carrier: hit ? hit.carrier : '' });
   // not in the list → JST is asked now; nothing counts until it answers (cancelled / already collected / returned boxes are refused)
   if (!hit) { hoPop('wait', 'กำลังเช็กกับ JST…', t); hoSay('', `${t} · กำลังเช็กกับ JST…`); }
-  renderHoScan(); hoPump();
+  hoQSave(); renderHoScan(); hoPump();
   return true;
 }
 // what the JST lookup at scan time says about this parcel (null = nothing to warn about, or JST not searched)
@@ -2432,34 +2529,51 @@ function hoJstWarn(j, carrier){
   if (a && b && a !== b) return { text: 'JST ระบุขนส่ง ' + j.carrier + ' ไม่ใช่ ' + carrier + ' — ตรวจว่าส่งถูกเจ้า' };
   return null;
 }
+// 12 ธ.ค.: ส่งทีละกล่องจากคิวในเครื่อง — ไม่ต้องอยู่หน้าสแกน (กดกลับแล้วก็ยังส่งต่อ)
+// สัญญาณหลุด / ระบบไม่ว่าง / JST ไม่ตอบ = เก็บไว้แล้วลองใหม่เองเรื่อยๆ (เดิม: JST ไม่ตอบ = ทิ้ง ให้สแกนใหม่; ระบบไม่ว่างเกิน 6 ครั้ง = ค้างสีแดง)
+const HO_WAIT = [3, 5, 10, 20, 30, 60]; // วินาทีก่อนลองครั้งถัดไป
 async function hoPump(){
   if (HO.pumping) return; HO.pumping = true;
+  const nap = ms => new Promise(r => setTimeout(r, ms));
   try {
     for (;;) {
-      const cur = HO.cur, p = cur && HO.items.slice().reverse().find(x => x.state === 'sending'); // oldest first
-      if (!p) break;
+      if (!S.me || !S.pin) break; // signed out: the queue stays on the phone and goes after signing in again
+      const now = Date.now(), all = HO.items.filter(x => x.state === 'sending');
+      if (!all.length) break;
+      const p = all.slice().reverse().find(x => !(x.wait > now)); // oldest first; boxes waiting to try again are skipped until their time
+      if (!p) { await nap(Math.max(200, Math.min(1000, Math.min(...all.map(x => x.wait)) - now))); continue; }
+      if (HO.cur) HO.rid = HO.cur.id;
+      if (!HO.rid) { // back on the home screen / app reopened: today's shared round
+        try { HO.rid = (await run('hoStart', S.pin, '')).id; }
+        catch (e) { if (e.message === 'AUTH_REQUIRED') { authLost(); break; } await nap(3000); continue; }
+        if (HO.cur) HO.rid = HO.cur.id;
+      }
+      const rid = HO.rid;
       try {
-        Object.assign(p, await run('hoScan', S.pin, cur.id, p.send || p.tracking), { state: '' });
-        if (p.ho && p.ho !== cur.id && HO.cur === cur) { cur.id = p.ho; HO.curRev = ''; } // round signed off meanwhile: saved in today's open round
+        Object.assign(p, await run('hoScan', S.pin, rid, p.send || p.tracking), { state: '', wait: 0, note: '', offline: false });
+        [p.send, p.tracking, p.scanCode, p.orderId].forEach(x => { if (x) HO.done.add(String(x)); });
+        if (p.ho && p.ho !== rid) { HO.rid = p.ho; if (HO.cur && HO.cur.id === rid) { HO.cur.id = p.ho; HO.curRev = ''; } } // round signed off meanwhile: saved in today's open round
         p.warn = hoJstWarn(p.jstLookup, '');
         const j = p.jstLookup || {};
-        if (!p.warn && p.fast) { /* already answered from the waiting-for-pickup list */ }
+        if (!p.warn && p.fast && !p.jstWait && !p.resumed) { /* already answered from the waiting-for-pickup list */ }
         else if (!p.warn) hoFeedback('ok', 'ส่งมอบสำเร็จ', (p.scanCode ? 'จับคู่จากเลข ' + p.scanCode + ' → ' : '') + p.tracking + (p.carrier ? ' · ' + p.carrier : ''));
         else if (p.warn.bad) hoFeedback('bad', 'ออเดอร์ถูกยกเลิกใน JST — อย่าส่ง', p.tracking, 'ออเดอร์ยกเลิก อย่าส่ง');
         else if (j.error) hoFeedback('warn', 'บันทึกแล้ว · ยังเช็ก JST ไม่ได้', p.tracking);
         else hoFeedback('warn', 'ไม่พบออเดอร์ใน JST — แยกไว้', p.tracking, 'ไม่พบออเดอร์ แยกไว้');
       }
       catch (e) {
-        if (e.message === 'AUTH_REQUIRED') { authLost(); break; }
-        if (e.message === 'เชื่อมต่อไม่ได้') { await new Promise(r => setTimeout(r, 3000)); continue; } // no signal: keep it queued and retry
-        // several phones at once: the server queue was full / Google limited simultaneous runs → wait a moment and send it again
-        if (RETRYABLE.test(e.message || '') && (p.tries = (p.tries || 0) + 1) <= 6) {
-          await new Promise(r => setTimeout(r, 800 * p.tries + Math.random() * 700)); continue;
-        }
         const m = e.message || '';
+        if (m === 'AUTH_REQUIRED') { authLost(); break; }
+        const later = (sec, note) => { p.tries = (p.tries || 0) + 1; p.wait = Date.now() + 1000 * (sec || HO_WAIT[Math.min(p.tries, HO_WAIT.length) - 1]) + Math.random() * 600; p.note = note; };
         // only numbers found in JST (tracking or order number) are taken: refused scans leave the list, nothing is saved
         const drop = () => { HO.items = HO.items.filter(x => x !== p); };
-        if (/^HO_NOT_FOUND/.test(m)) { drop(); HO.rejected.set(p.tracking, Date.now()); hoFeedback('bad', 'ไม่พบเลข tracking / เลข order', p.tracking + ' · ไม่ได้บันทึก', 'ไม่พบเลขพัสดุ'); }
+        if (m === 'เชื่อมต่อไม่ได้') { p.offline = true; later(3, 'ไม่มีสัญญาณ — เก็บไว้ในเครื่อง ส่งให้เองเมื่อกลับมา'); }
+        else if (/ไม่พบรอบส่งมอบนี้/.test(m)) { // the round row is gone: today's shared round, then send again
+          HO.rid = '';
+          try { const h = await run('hoStart', S.pin, ''); HO.rid = h.id; if (HO.cur && HO.cur.id === rid) { HO.cur.id = h.id; HO.curRev = ''; } } catch {}
+          later(1, 'กำลังลองใหม่');
+        }
+        else if (/^HO_NOT_FOUND/.test(m)) { drop(); HO.rejected.set(p.tracking, Date.now()); hoFeedback('bad', 'ไม่พบเลข tracking / เลข order', p.tracking + ' · ไม่ได้บันทึก', 'ไม่พบเลขพัสดุ'); }
         else if (/^HO_BLOCKED/.test(m)) {
           const [tr, why] = m.replace(/^HO_BLOCKED:\s*/, '').split('|');
           drop(); HO.rejected.set(p.send || p.tracking, Date.now());
@@ -2467,13 +2581,28 @@ async function hoPump(){
           if (/^ยังไม่ได้ตรวจสอบออเดอร์/.test(why || '')) hoFeedback('bad', 'ยังไม่ได้ตรวจสอบออเดอร์', 'ส่งกล่องกลับให้พนักงานตรวจสอบออเดอร์ก่อน · ' + tr + ' · ไม่ได้บันทึก', 'ยังไม่ได้ตรวจสอบออเดอร์');
           else hoFeedback('bad', 'ห้ามส่งมอบ — แยกกล่องนี้ออก', (why || '') + ' · ' + tr + ' · ไม่ได้บันทึก', 'ห้ามส่ง แยกกล่องนี้ออก');
         }
-        else if (/^HO_JST_DOWN/.test(m)) { drop(); hoFeedback('warn', 'เช็ก JST ไม่ได้ — สแกนใหม่อีกครั้ง', p.tracking + ' · ไม่ได้บันทึก', 'สแกนใหม่'); }
-        else if (/สแกนไปแล้ว/.test(m)) { drop(); hoFeedback('dup', 'สแกนซ้ำ', m.replace(/^\S+\s*/, ''), 'สแกนซ้ำ'); }
+        else if (/^HO_JST_DOWN/.test(m)) {
+          // JST did not answer: kept and asked again by itself (was: dropped, "scan again" — boxes went out unscanned)
+          const first = !p.jstWait; p.jstWait = true; later(0, 'JST ไม่ตอบ — ระบบลองเช็กให้เองอัตโนมัติ');
+          if (first) {
+            clientLog({ fn: 'hoScan', kind: 'jst_down_queued', msg: m, detail: p.tracking });
+            if (!p.fast) hoFeedback('warn', 'JST ไม่ตอบ — วางกล่องนี้แยกไว้ก่อน', p.tracking + ' · ระบบเช็กให้เองอัตโนมัติ ผ่านแล้วจะมีเสียงบอก', 'แยกไว้ก่อน');
+          }
+        }
+        else if (/สแกนไปแล้ว/.test(m)) {
+          drop(); [p.send, p.tracking].forEach(x => { if (x) HO.done.add(String(x)); });
+          // sent again after the answer got lost (no signal): the server already has it from this phone — that is a success, not a duplicate
+          if (p.tries && m.endsWith('โดย ' + myName())) { hoFeedback('ok', 'ส่งมอบสำเร็จ', p.tracking + ' · บันทึกไว้แล้ว'); if (HO.cur) hoReloadCur(true); }
+          else hoFeedback('dup', 'สแกนซ้ำ', m.replace(/^\S+\s*/, ''), 'สแกนซ้ำ');
+        }
+        // several phones at once: the server queue was full / Google limited simultaneous runs → wait and send it again (no limit: it stays on the phone)
+        else if (RETRYABLE.test(m)) later(0, 'ระบบไม่ว่าง — กำลังลองใหม่');
         else { p.state = 'error'; p.err = errMsg(e); clientLog({ fn: 'hoScan', kind: 'scan_failed', msg: m, detail: p.tracking }); hoFeedback('bad', 'ไม่ได้บันทึก', p.err, 'ไม่ได้บันทึก'); }
       }
-      if (HO.cur === cur) renderHoScan();
+      hoQSave();
+      if (HO.cur) renderHoScan(); else if (S.view === 'ho' && HO.tab !== 'report') renderHo();
     }
-  } finally { HO.pumping = false; }
+  } finally { HO.pumping = false; hoQSave(); }
 }
 function renderHoScan(){
   const h = HO.cur; if (!h) return;
@@ -2482,15 +2611,19 @@ function renderHoScan(){
   $('#hoHead').innerHTML = `<div style="min-width:0"><div class="muted" style="font-size:13px">กำลังสแกน · แยกตามขนส่ง</div>
       <div class="chips" style="margin-top:4px">${groups.length ? groups.map(g => `<span class="chip${g.miss ? ' miss' : g.key ? '' : ' unk'}">${esc(g.name)} <b>${num(g.n)}</b></span>`).join('') : '<span class="muted">ยังไม่มีพัสดุ</span>'}</div></div>
     <div class="ho-n"><span class="mono">${num(n)}</span><small>กล่อง</small></div>`;
+  const qh = hoQLine(), mh = hoMissBar();
+  if ($('#hoQ')._html !== qh) { $('#hoQ')._html = qh; $('#hoQ').innerHTML = qh; }
+  if ($('#hoMissBox')._html !== mh) { $('#hoMissBox')._html = mh; $('#hoMissBox').innerHTML = mh; const b = $('#hoMissBox [data-miss]'); if (b) b.onclick = () => hoMissDlg(''); }
   if (HO.msg) { const m = $('#hoMsg'); m.className = 'hint ' + HO.msg.cls; m.textContent = HO.msg.text; }
   $('#hoList').innerHTML = HO.items.length ? `<div class="list">` + HO.items.map(p => `<div class="item${p.state === 'error' ? ' ho-err' : ''}"><div class="main">
-      <div class="t1"><b class="mono">${esc(p.tracking)}</b>${p.state === 'sending' ? '<span class="pill none">กำลังบันทึก…</span>' : p.state === 'error' ? '<span class="pill bad">ไม่ได้บันทึก</span>'
+      <div class="t1"><b class="mono">${esc(p.tracking)}</b>${p.state === 'sending' ? `<span class="pill ${p.jstWait || p.offline ? 'warn' : 'none'}">${p.wait > Date.now() ? 'รอส่ง (เก็บในเครื่อง)' : 'กำลังบันทึก…'}</span>` : p.state === 'error' ? '<span class="pill bad">ไม่ได้บันทึก</span>'
         : p.warn ? `<span class="pill ${p.warn.bad ? 'bad' : 'warn'}">${p.warn.bad ? 'ยกเลิกใน JST' : 'ตรวจสอบ'}</span>` : p.orderId ? '<span class="pill ok">พบใน JST</span>' : ''}</div>
-      <div class="t2">${p.state === 'error' ? esc(p.err) : p.state === 'sending' ? 'กำลังเช็กกับ JST…' : `<b>${esc(p.carrier || 'ไม่ทราบขนส่ง')}</b> · ${hoTime(p.at)} · ${esc(p.by)}${p.orderId ? ' · ออเดอร์ ' + esc(p.orderId) : ''}${p.scanCode ? ' · สแกนเลข ' + esc(p.scanCode) : ''}`}</div>
+      <div class="t2">${p.state === 'error' ? esc(p.err) : p.state === 'sending' ? esc(p.note || 'กำลังเช็กกับ JST…') : `<b>${esc(p.carrier || 'ไม่ทราบขนส่ง')}</b> · ${hoTime(p.at)} · ${esc(p.by)}${p.orderId ? ' · ออเดอร์ ' + esc(p.orderId) : ''}${p.scanCode ? ' · สแกนเลข ' + esc(p.scanCode) : ''}`}</div>
       ${p.warn && p.state !== 'error' ? `<div class="t2" style="color:var(--${p.warn.bad ? 'bad' : 'warn'})">${esc(p.warn.text)}</div>` : ''}</div>
-      ${p.state === 'sending' ? '' : `<button class="ghost${p.state === 'error' ? '' : ' danger'}" data-del="${esc(p.id)}">${p.state === 'error' ? 'เอาออก' : 'ลบ'}</button>`}</div>`).join('') + `</div>`
+      ${p.state === 'sending' ? '' : p.state === 'error' ? `<div class="row" style="flex-wrap:wrap;gap:6px"><button class="ghost" data-retry="${esc(p.id)}">ลองส่งใหม่</button><button class="ghost" data-del="${esc(p.id)}">เอาออก</button></div>` : `<button class="ghost danger" data-del="${esc(p.id)}">ลบ</button>`}</div>`).join('') + `</div>`
     : `<div class="empty">ยังไม่ได้สแกน — สแกนบาร์โค้ดเลขพัสดุบนใบปะหน้าทีละกล่อง</div>`;
   $('#hoList').querySelectorAll('[data-del]').forEach(b => b.onclick = () => hoDel(HO.items.find(p => p.id === b.dataset.del), b));
+  $('#hoList').querySelectorAll('[data-retry]').forEach(b => b.onclick = () => { const p = HO.items.find(x => x.id === b.dataset.retry); if (p) { Object.assign(p, { state: 'sending', err: '', wait: 0, tries: 0 }); hoQSave(); renderHoScan(); hoPump(); } });
   const close = $('#hoClose');
   close.disabled = !n || sending > 0 || bad > 0;
   close.textContent = sending ? `กำลังบันทึก ${sending} รายการ…` : bad ? `เอารายการสีแดงออกก่อน (${bad})` : `✍ ให้คนรถเซ็นรับ (ไม่บังคับ — เก็บเป็นหลักฐาน)`;
@@ -2498,7 +2631,10 @@ function renderHoScan(){
 }
 async function hoDel(p, btn){
   if (!p) return;
-  if (p.state === 'error') { HO.items = HO.items.filter(x => x !== p); renderHoScan(); return; }
+  if (p.state === 'error') {
+    if (!await confirmBox('เอาออก?', p.tracking + '\nกล่องนี้ยังไม่ได้บันทึกเข้าระบบ — เอาออกแล้วต้องสแกนใหม่ ถ้ากล่องจะออกไปกับขนส่ง', 'เอาออก', true)) return;
+    HO.items = HO.items.filter(x => x !== p); hoQSave(); renderHoScan(); return;
+  }
   if (!await confirmBox('ลบออกจากรอบนี้?', p.tracking + '\nใช้เมื่อสแกนผิดกล่อง หรือกล่องนี้ไม่ได้ให้ขนส่งรอบนี้', 'ลบ', true)) return;
   btn.disabled = true;
   try { await run('hoVoid', S.pin, p.id); HO.items = HO.items.filter(x => x !== p); hoSay('', `ลบ ${p.tracking} แล้ว · รวม ${num(hoCount())} กล่อง`); }
@@ -2534,6 +2670,7 @@ function hoCloseDlg(){
       <button type="button" class="ghost" id="hoRecheck" hidden>🔄 เช็ก JST อีกครั้ง</button><div id="hoRefBar"></div></div>
     <div class="ho-big"><span class="mono" id="hoN">0</span> กล่อง</div>
     <p class="hint" style="text-align:center" id="hoRest"></p>
+    <div id="hoMissW"></div>
     <p class="hint" style="text-align:center">ให้คนรถนับกล่องให้ตรงกับจำนวนนี้ก่อนเซ็น</p>
     <div class="field"><label>ชื่อคนรถ *</label><input type="text" id="hoDriver" autocomplete="off"></div>
     <div class="grid2"><div class="field"><label>ทะเบียนรถ</label><input type="text" id="hoPlate" autocomplete="off"></div>
@@ -2561,7 +2698,8 @@ function hoCloseDlg(){
       asked = pick;
       const r = await run('hoRefresh', S.pin, h.id, { carrier: pick }); // only this courier's boxes are checked with JST (was: every box in the round)
       if (r.handover && r.handover.id && r.handover.id !== h.id) { h.id = r.handover.id; HO.curRev = ''; } // round signed off by another phone meanwhile
-      HO.items = r.parcels.filter(p => !p.void); refreshedAt = r.at || Date.now();
+      const pend = hoPend(); // boxes still on their way stay (were wiped here)
+      HO.items = pend.concat(r.parcels.filter(p => !p.void && !pend.some(l => l.tracking === p.tracking))); refreshedAt = r.at || Date.now();
       // nobody chose yet: pre-select the courier JST shows as having picked up the most boxes
       if (!picked) {
         const cnt = g => live().filter(p => p.jst === 'collected' && (carrierKey(p.carrier) || (p.carrier || '').toLowerCase()) === (carrierKey(g.name) || g.name.toLowerCase())).length;
@@ -2591,6 +2729,10 @@ function hoCloseDlg(){
     q('#hoN').textContent = num(n);
     q('#hoRest').textContent = live().length - n > 0 ? `อีก ${num(live().length - n)} กล่องยังอยู่ในรายการ รอรถคันถัดไปมารับ` : '';
     q('#hoSignNote').textContent = `${pick} ยืนยันว่ารับพัสดุ ${num(n)} กล่องไปแล้ว`;
+    // 12 ธ.ค.: กล่องของขนส่งนี้ที่ JST จัดส่งแล้วแต่ยังไม่ได้สแกน — เตือนก่อนคนรถออก
+    const mm = hoMissFor(pick), mh = mm.length ? `<div class="warnbox bad" style="margin:8px 0">⚠ <b>${esc(pick)} ยังไม่ได้สแกน ${num(mm.length)} กล่อง</b> (JST จัดส่งแล้ว รอขนส่งรับ) — หากล่องแล้วสแกนก่อนคนรถออก
+      <button type="button" class="linkbtn" data-missv>ดูรายการ</button></div>` : '';
+    if (q('#hoMissW')._html !== mh) { q('#hoMissW')._html = mh; q('#hoMissW').innerHTML = mh; const b = q('[data-missv]'); if (b) b.onclick = () => hoMissDlg(pick); }
     q('#hoDriver').value = q('#hoDriver').dataset.typed ? q('#hoDriver').value : lsGet('tmws.hoDriver.' + pick) || '';
     q('#hoPlate').value = q('#hoPlate').dataset.typed ? q('#hoPlate').value : lsGet('tmws.hoPlate.' + pick) || '';
   };
@@ -2601,6 +2743,7 @@ function hoCloseDlg(){
   if (q('#hoUnk')) q('#hoUnk').onchange = update;
   update();
   if (mode === 'scanned') refresh();
+  HO.missAt = 0; hoMissLoad(true).then(() => { if (md.el.isConnected) update(); });
   // several photos (ผู้ใช้สั่ง 2 พ.ย.): each tap adds one; ✕ removes it
   const photos = [], MAX_PHOTOS = 10;
   const drawThumbs = () => {
@@ -2634,6 +2777,8 @@ function hoCloseDlg(){
     if (!driver) { err.textContent = 'ใส่ชื่อคนรถ'; q('#hoDriver').focus(); return; }
     if (!photos.length) { err.textContent = 'ถ่ายรูปกองพัสดุกับคนรถ/รถขนส่งก่อน'; return; }
     if (pad.empty()) { err.textContent = 'ให้คนรถเซ็นชื่อก่อน'; return; }
+    const mm = hoMissFor(pick);
+    if (mm.length && !await confirmBox('ยังสแกนไม่ครบ', `${pick} ยังมี ${num(mm.length)} กล่องที่ JST จัดส่งแล้ว แต่ยังไม่ได้สแกนส่งมอบ\n\n${mm.slice(0, 8).map(x => x[0]).join('\n')}${mm.length > 8 ? '\n…' : ''}\n\nถ้ากล่องยังอยู่ที่คลัง กด "ยกเลิก" แล้วสแกนให้ครบก่อนคนรถออก`, 'ส่งมอบต่อ (ตรวจแล้ว)', true)) return;
     const ok = q('[data-ok]'); ok.disabled = true; ok.textContent = 'กำลังบันทึก…'; err.textContent = '';
     try {
       const plate = q('#hoPlate').value.trim();
@@ -2654,7 +2799,7 @@ function hoCloseDlg(){
       if (r.restId) {
         // other couriers' parcels stay on screen in a new round for the next driver
         toast(`ส่งมอบแล้ว ${num(r.count)} กล่อง ให้ ${r.carrier} · เหลือ ${num(r.rest)} กล่องรอรถคันถัดไป`);
-        HO.cur = { id: r.restId, carrier: '', status: 'open' }; HO.items = []; HO.listAt = 0;
+        HO.cur = { id: r.restId, carrier: '', status: 'open' }; HO.items = hoPend(); HO.listAt = 0;
         HO.msg = { cls: 'ok', text: `ส่งมอบให้ ${r.carrier} แล้ว · ที่เหลือรอรถคันถัดไปมารับ` };
         renderHo(); hoReloadCur();
       } else { toast(`ส่งมอบแล้ว ${num(r.count)} กล่อง ให้ ${r.carrier}`); hoBack(); }
@@ -2826,7 +2971,7 @@ async function loadProducts(){
 // 23 พ.ย.: a phone that keeps the app open (or added to the home screen) went on using an old copy of this page after an update.
 // The page now looks at the published copy every few minutes; a newer build → reload when nobody is in the middle of something,
 // otherwise a bar at the top to tap.
-const PAGE_BUILD = '2026-12-11.2', PAGE_AT = '11 ธ.ค. 18:15';
+const PAGE_BUILD = '2026-12-11.3', PAGE_AT = '11 ธ.ค. 20:30';
 let newBuild = '', newAt = '', buildAsked = false;
 const reloadBuild = () => location.replace(location.pathname + '?v=' + encodeURIComponent(newBuild));
 async function checkPageBuild(){
@@ -2838,7 +2983,7 @@ async function checkPageBuild(){
       if (m && m[1] !== PAGE_BUILD) { newBuild = m[1]; newAt = m[2] || ''; }
     }
     if (!newBuild) return;
-    const busy = document.body.classList.contains('locked') || HO.cur || document.querySelector('.modal') || !$('#scanner').hidden || S.sel || ($('#code') && $('#code').value) || HO.pumping;
+    const busy = document.body.classList.contains('locked') || HO.cur || document.querySelector('.modal') || !$('#scanner').hidden || S.sel || ($('#code') && $('#code').value) || HO.pumping || HO.items.some(p => p.state === 'sending');
     // ผู้ใช้สั่ง 11 ธ.ค.: ป๊อปอัปแจ้งเวอร์ชันใหม่ กดอัปเดตได้เลย (ครั้งเดียวต่อเวอร์ชัน) — กำลังสแกน/กรอกอยู่ = แถบด้านบนแทน ไม่ขัดจังหวะ
     if (!busy && !buildAsked) {
       buildAsked = true;
@@ -2949,7 +3094,11 @@ async function startApp(init, snapAt){
     // 16 พ.ย.: on the handover tab only the handover data is polled (stock-count data was also read every 8 s by every phone there)
     setInterval(() => { if (S.me && document.visibilityState === 'visible') { if (S.view === 'ho') hoPoll(); else { refresh(); if (S.view === 'count') loadSnap(false); } } }, POLL_MS);
     setInterval(() => { if (S.me && document.visibilityState === 'visible') loadProducts(); }, 3 * 60e3); // picks up rows added to the Products sheet
+    // 12 ธ.ค.: boxes still on the phone are sent whatever page is open
+    setInterval(() => { if (S.me && !HO.pumping && HO.items.some(p => p.state === 'sending')) hoPump(); }, 10e3);
+    window.addEventListener('online', () => { HO.items.forEach(p => { if (p.offline) p.wait = 0; }); if (S.me) hoPump(); });
   }
+  hoQLoad(); // scans that did not reach the server before the app was closed
 }
 // keep the phone screen on while counting
 async function wake(){ try { if (navigator.wakeLock && document.visibilityState === 'visible') await navigator.wakeLock.request('screen'); } catch {} }
