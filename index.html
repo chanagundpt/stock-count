@@ -2,10 +2,8 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="theme-color" content="#0f0e14">
-<script>/* light / dark chosen in "บัญชีของฉัน" (dark is the default) — set before the page paints so it never flashes */
-try{if(localStorage.getItem('sc.mode')==='light'){document.documentElement.dataset.mode='light';document.querySelector('meta[name=theme-color]').content='#f3f1f2'}}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0a6a8c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="2nk Stock">
@@ -16,35 +14,23 @@ try{if(localStorage.getItem('sc.mode')==='light'){document.documentElement.datas
 <base target="_top">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <style>
 /* Layout: one narrow mobile column, a bottom tab bar (นับ / สรุป / รอบนับ), big touch targets for counting in the aisle */
 :root{
-  /* theme from 2NK petty cash: warm night, green accent, glass. Dark is the default; light is chosen in บัญชีของฉัน */
-  --bg:#0f0e14; --surface:#1b1920; --surface2:#25212a; --ink:#f3eff1; --muted:#9c949b; --line:#2f2a33;
-  --accent:#05dd8b; --accent-ink:#04170f; --accent-soft:#123c2d; --accent-text:#3ef0a6;
-  --ok:#05dd8b; --ok-soft:#113a2b; --warn:#ffc35a; --warn-soft:#3a2c12; --bad:#ff6f6a; --bad-soft:#3b1719;
-  --nav-bg:#19121a; --nav-text:#bdb3b9; --pill-bg:#2a2429; --pill-act-bg:#f4f2f3; --pill-act:#141116;
-  --f-body:"Plus Jakarta Sans","Anuphan","Noto Sans Thai","Leelawadee UI",system-ui,sans-serif;
+  --bg:#eef2f4; --surface:#ffffff; --ink:#13212b; --muted:#5a6b76; --line:#d3dce1;
+  --accent:#0a6a8c; --accent-ink:#ffffff; --accent-soft:#dff0f6;
+  --ok:#1d7549; --ok-soft:#e1f2e8; --warn:#8f5a00; --warn-soft:#fbeed5; --bad:#b0261d; --bad-soft:#fbe3e0;
+  --f-body:"IBM Plex Sans Thai","Noto Sans Thai","Leelawadee UI",system-ui,sans-serif;
   --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
-  --r:12px; --rc:22px; --rp:999px;
-  --glass:linear-gradient(155deg,rgba(255,255,255,.12),rgba(255,255,255,.035) 55%,rgba(255,255,255,.05));--glass-line:rgba(255,255,255,.13);
-  --glass-hi:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.02),0 10px 30px rgba(0,0,0,.18);--glass-float:rgba(34,29,38,.6);
-  --glass-btn:rgba(255,255,255,.07);--glass-btn-line:rgba(255,255,255,.12);
-  --backdrop:radial-gradient(900px 560px at 10% -12%,rgba(140,60,98,.55) 0%,transparent 62%),radial-gradient(820px 560px at 102% 110%,rgba(5,221,139,.2) 0%,transparent 60%),radial-gradient(640px 460px at 80% 6%,rgba(96,86,200,.22) 0%,transparent 62%),radial-gradient(520px 420px at 40% 70%,rgba(160,70,120,.12) 0%,transparent 65%),linear-gradient(180deg,#1a1419 0%,#0f0e14 55%);
-  color-scheme:dark;
-}
-:root[data-mode="light"]{
-  --bg:#f3f1f2; --surface:#ffffff; --surface2:#f3f0f2; --ink:#17131a; --muted:#6f676e; --line:#e7e2e5;
-  --accent:#05d585; --accent-ink:#04170f; --accent-soft:#d8f8ea; --accent-text:#07854f;
-  --ok:#08955c; --ok-soft:#d8f8ea; --warn:#a15c00; --warn-soft:#fff1d6; --bad:#d2352b; --bad-soft:#fdecea;
-  --nav-bg:#1d1519; --nav-text:#c4bac0; --pill-bg:#ece8eb; --pill-act-bg:#17131a; --pill-act:#fff;
-  --glass:linear-gradient(155deg,rgba(255,255,255,.82),rgba(255,255,255,.52));--glass-line:rgba(255,255,255,.95);
-  --glass-hi:inset 0 1px 0 #fff,0 1px 2px rgba(23,19,26,.04),0 10px 28px rgba(23,19,26,.07);--glass-float:rgba(255,255,255,.7);
-  --glass-btn:rgba(255,255,255,.6);--glass-btn-line:rgba(23,19,26,.08);
-  --backdrop:radial-gradient(900px 560px at 10% -12%,rgba(220,160,190,.5) 0%,transparent 62%),radial-gradient(820px 560px at 102% 110%,rgba(5,213,133,.2) 0%,transparent 60%),radial-gradient(640px 460px at 80% 6%,rgba(140,140,240,.2) 0%,transparent 62%),linear-gradient(180deg,#f6f4f5,#eeebed);
+  --r:10px;
   color-scheme:light;
 }
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0d151b; --surface:#16212a; --ink:#e3ebef; --muted:#93a4ae; --line:#2a3943;
+  --accent:#55b6d9; --accent-ink:#04202b; --accent-soft:#143442;
+  --ok:#5fcf95; --ok-soft:#14382a; --warn:#f1b552; --warn-soft:#3a2b10; --bad:#ff8b80; --bad-soft:#3e1916;
+  color-scheme:dark}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0}
@@ -61,7 +47,7 @@ header.top{position:sticky;top:0;z-index:5;background:var(--bg);padding-block:12
 .logo{display:flex;align-items:center;gap:10px;margin:0;min-width:0}
 .logo img{height:28px;width:auto;display:block}
 .logo span{font-size:12px;font-weight:600;letter-spacing:.24em;color:var(--ink);white-space:nowrap}
-:root:not([data-mode="light"]) .logo img{filter:brightness(0) invert(.92)}
+@media (prefers-color-scheme: dark){.logo img{filter:brightness(0) invert(.92)}}
 .roundchip{margin-left:auto;font-size:12px;padding:3px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent);font-weight:600;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0;font-family:inherit;cursor:pointer}
 .roundchip.none{background:var(--warn-soft);color:var(--warn)}
 h2{font-size:15px;margin:22px 0 8px;font-weight:600}
@@ -127,7 +113,7 @@ button.ghost.danger{color:var(--bad);border-color:var(--bad)}
 .lbar-t{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:14px;margin-bottom:8px}
 .lbar-t b{color:var(--text,inherit);font-weight:600}
 .lbar-track{height:8px;border-radius:99px;background:rgba(127,127,127,.25);overflow:hidden}
-.lbar-track i{display:block;height:100%;width:0;border-radius:99px;background:var(--accent,#4fb3d9);transition:width .5s cubic-bezier(.22,1,.36,1)}
+.lbar-track i{display:block;height:100%;width:0;border-radius:99px;background:var(--accent,#4fb3d9);transition:width .25s linear}
 .empty{padding:22px 16px;text-align:center;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:12px}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
 @media (max-width:420px){.kpis{grid-template-columns:repeat(2,1fr)}}
@@ -154,6 +140,7 @@ tr.void td{text-decoration:line-through;color:var(--muted)}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .notice{padding:10px 12px;border-radius:8px;background:var(--warn-soft);color:var(--ink);font-size:14px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px}
 .sync{font-size:12px;color:var(--muted);text-align:right;margin:-6px 0 8px}
+.verline{font-size:11.5px;color:var(--muted);text-align:center;margin:18px 0 6px}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px)}
 nav.tabs .in{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:100%;max-width:640px}
 @media (max-width:420px){nav.tabs button{font-size:11px;padding-inline:2px}}
@@ -161,7 +148,7 @@ nav.tabs button{font:inherit;font-size:13px;font-weight:600;border:0;background:
 nav.tabs button svg{width:22px;height:22px}
 nav.tabs button[aria-current=page]{color:var(--accent)}
 #toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px;max-width:calc(100% - 32px);z-index:20;box-shadow:0 6px 20px rgb(0 0 0 / .25)}
-@media (prefers-reduced-motion:no-preference){#toast:not([hidden]){animation:mo-toast .55s cubic-bezier(.22,1,.36,1) both}@keyframes mo-toast{from{opacity:0;transform:translate3d(-50%,16px,0) scale(.98)}to{opacity:1;transform:translate3d(-50%,0,0)}}}
+@media (prefers-reduced-motion:no-preference){#toast:not([hidden]){animation:pop .18s ease-out}@keyframes pop{from{transform:translate(-50%,8px);opacity:0}}}
 /* while typing: leave room so the focused field can scroll above the keyboard
    (the bottom bar stays on screen — ผู้ใช้สั่ง 2 พ.ย.: hiding it while a field kept focus made it come and go) */
 body.typing .wrap{padding-bottom:60vh}
@@ -212,7 +199,7 @@ body.locked .wrap, body.locked nav.tabs, body.locked #toast:not(.keep){display:n
 .login input[type=search]{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink)}
 a.ghost.big{font-size:15px;padding:11px 14px;text-align:left;display:block}
 .login .ver{position:fixed;bottom:10px;right:14px;color:var(--muted);font-size:11.5px}
-:root:not([data-mode="light"]) .login-brand img{filter:brightness(0) invert(.92)}
+@media (prefers-color-scheme: dark){.login-brand img{filter:brightness(0) invert(.92)}}
 .avatar{flex:none;width:32px;height:32px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:700;font-size:14px;cursor:pointer;display:grid;place-items:center}
 .modal{position:fixed;inset:0;z-index:60;background:rgb(0 0 0 / .45);display:flex;align-items:center;justify-content:center;padding:16px}
 .modal-card{width:100%;max-width:420px;max-height:calc(100% - 16px);overflow:auto;background:var(--surface);color:var(--ink);border-radius:16px;box-shadow:0 20px 60px rgb(0 0 0 / .25);display:flex;flex-direction:column}
@@ -344,193 +331,6 @@ button.ho-start,#hoClose{width:100%;white-space:normal;line-height:1.35}
 .ho-fgrid .field span{font-size:12px;font-weight:600;color:var(--muted)}
 .ho-filters select,.ho-filters input[type=search]{width:100%;font:inherit;font-size:15px;padding:9px 10px;border:1.5px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--ink)}
 @media (max-width:420px){.ho-kpis{grid-template-columns:repeat(3,1fr)}.ho-kpis .kpi .v{font-size:18px}}
-/* ===== Theme from 2NK petty cash (4 ธ.ค.): warm night + green, pill buttons and switches, glass cards over a glowing backdrop.
-   Colours and surfaces only; the layout above stays as it was. Blur sits on things that float (header, bottom bar, pop-ups);
-   cards get it only on wide screens so scrolling on phones stays smooth. ===== */
-body{background:var(--bg)}
-body::before{content:'';position:fixed;inset:0;z-index:-1;background:var(--backdrop);pointer-events:none}
-a{color:var(--accent-text)}
-header.top{background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);border-bottom-color:var(--glass-line);margin-inline:-16px;padding-inline:16px}
-.brand,.linkbtn,.ho-n,.ho-big .mono{color:var(--accent-text)}
-.roundchip{background:var(--accent-soft);color:var(--accent-text);padding:4px 12px}
-.roundchip.none{background:var(--warn-soft);color:var(--warn)}
-h2{letter-spacing:-.005em}
-/* glass surfaces */
-form#countForm,.card,.list,.kpi,.jst-card,.empty,.lbar,.ho-gapkpi>div{background:var(--glass);border-color:var(--glass-line);box-shadow:var(--glass-hi)}
-form#countForm,.card{border-radius:var(--rc)}
-.list,.empty,.lbar,.jst-card{border-radius:18px}
-.kpi,.ho-gapkpi>div{border-radius:16px}
-.kpi .v{letter-spacing:-.01em}
-.kpi.alert .v{color:var(--bad)}
-.ho-gapkpi>div.alert{border-color:var(--bad)}
-.metric{background:color-mix(in srgb,var(--surface2) 60%,transparent);border-radius:12px}
-.metric.warn{background:var(--warn-soft)} .metric.ok{background:var(--ok-soft)}
-@media (min-width:700px){form#countForm,.card,.list,.kpi,.jst-card{-webkit-backdrop-filter:blur(14px) saturate(1.25);backdrop-filter:blur(14px) saturate(1.25)}}
-.item.ho-err{background:var(--bad-soft)}
-.sku > button.head:hover,.jst-row:hover,button.item.ho-row:hover{background:color-mix(in srgb,var(--surface2) 55%,transparent)}
-/* fields */
-input[type=text],input:not([type]),input[type=search],input[type=password],form#countForm input,.modal-body input[type=text],.modal-body input[type=password],.modal-body select,
-.dlg input[type=password],.login input[type=search],.ho-range input,.ho-filters select,.ho-filters input[type=search]{
-  background:color-mix(in srgb,var(--surface2) 55%,transparent);border:1px solid var(--glass-btn-line);border-radius:12px;color:var(--ink)}
-input:focus-visible,select:focus-visible{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
-button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-input.err{border-color:var(--bad)}
-select option{background:var(--surface);color:var(--ink)}
-/* buttons: pills */
-button.primary{border-radius:var(--rp);background:var(--accent);color:var(--accent-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 20px color-mix(in srgb,var(--accent) 30%,transparent)}
-button.primary:not(:disabled):hover{filter:brightness(1.08)}
-.login button.primary{border-radius:var(--rp)}
-button.ghost,a.ghost{border-radius:var(--rp);background:var(--glass-btn);border:1px solid var(--glass-btn-line);padding:7px 14px}
-button.ghost:not(:disabled):hover,a.ghost:hover{background:color-mix(in srgb,var(--glass-btn) 100%,var(--ink) 8%)}
-button.ghost.danger{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 55%,transparent);background:color-mix(in srgb,var(--bad-soft) 60%,transparent)}
-button.ghost.solid{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
-button.ghost.big,a.ghost.big{border-radius:16px;padding:12px 16px}
-.iconbtn{border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 20px color-mix(in srgb,var(--accent) 28%,transparent)}
-.stepper button{border-radius:var(--rp);background:var(--glass-btn);border:1px solid var(--glass-btn-line)}
-label.ghost.ho-photo{border-color:color-mix(in srgb,var(--accent) 60%,transparent);color:var(--accent-text);background:color-mix(in srgb,var(--accent-soft) 50%,transparent);border-radius:18px}
-.avatar,.me-av{box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
-/* switches and chips: a soft track, the chosen one a white pill (dark pill in light mode) */
-.seg{border:0;border-radius:var(--rp);background:color-mix(in srgb,var(--pill-bg) 60%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);padding:3px;gap:2px;overflow:visible}
-.seg button{border-radius:var(--rp);padding:6px 14px;font-weight:500}
-.seg button[aria-pressed=true]{background:var(--pill-act-bg);color:var(--pill-act);font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.18)}
-.toolbar > .seg,.seg.ho-tabs,.ho-filters > .seg{align-items:stretch}
-.chip{border-radius:var(--rp);background:var(--glass-btn);border-color:var(--glass-btn-line)}
-.chip.on{background:var(--pill-act-bg);color:var(--pill-act);border-color:transparent}
-.chip.unk{border-style:dashed;color:var(--warn);border-color:color-mix(in srgb,var(--warn) 50%,transparent)}
-.chip.miss{border-style:dashed;border-color:var(--bad);color:var(--bad)}
-.kpi[data-act][aria-pressed=true]{outline:2px solid var(--accent)}
-/* suggestions, product box, notes */
-.sugg{border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);border-radius:16px;background:var(--surface);box-shadow:0 14px 40px rgba(0,0,0,.25)}
-.sugg button:hover,.sugg button:focus-visible{background:var(--accent-soft)}
-.prod{border-radius:16px;background:var(--accent-soft)}
-.prod.new{background:var(--warn-soft)}
-.warnbox,.notice,.ho-issues,.ho-miss{border-radius:14px}
-.lbar-track{background:color-mix(in srgb,var(--surface2) 80%,transparent)}
-.pill.none{background:var(--surface2)}
-.role.user{background:var(--surface2)}
-/* bottom menu: frosted dark bar, the chosen item in a soft glass pill (as in petty cash on phones) */
-nav.tabs{background:color-mix(in srgb,var(--nav-bg) 78%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);border-top:1px solid rgba(255,255,255,.06)}
-nav.tabs button{color:var(--nav-text);font-weight:500}
-nav.tabs button[aria-current=page]{color:#fff;font-weight:700}
-/* pop-ups: dim + blur behind, frosted glass box */
-.modal,.dlg{background:rgba(8,6,10,.38);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.modal-card,.dlg .card{background:var(--glass-float);border:1px solid var(--glass-line);border-radius:var(--rc);box-shadow:var(--glass-hi),0 24px 60px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(26px) saturate(1.4);backdrop-filter:blur(26px) saturate(1.4)}
-:root[data-mode="light"] .modal-card,:root[data-mode="light"] .dlg .card{box-shadow:var(--glass-hi),0 24px 60px rgba(23,19,26,.14)}
-.modal-head{font-size:17px;padding:18px 20px 6px}
-.modal-body{padding:8px 20px 12px}
-.modal-foot{border-top-color:var(--glass-line);padding:12px 20px 18px}
-.ho-gaplist{border-color:var(--glass-btn-line);border-radius:14px}
-.ho-gapby button{background:var(--glass-btn);border:1px solid var(--glass-btn-line);border-radius:14px}
-.ho-thumb{border-radius:12px;background:var(--surface2)}
-.ho-proof img,.ho-photo img{border-radius:12px}
-canvas.ho-sign{border-radius:16px}
-.su-name{border-color:var(--glass-btn-line);border-radius:16px;background:var(--glass-btn)}
-.su-name:hover,.su-name:focus-visible{background:var(--accent-soft)}
-/* toast + scan result pop */
-#toast{background:color-mix(in srgb,var(--pill-act-bg) 82%,transparent);color:var(--pill-act);border-radius:var(--rp);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 30px rgba(0,0,0,.25)}
-.ho-pop{border-radius:26px;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 18px 50px rgb(0 0 0 / .4)}
-/* camera */
-.scanbox{border-radius:22px}
-.scanbar .btn{border-radius:var(--rp)}
-/* login */
-.login{background:transparent}
-.login::before{content:'';position:fixed;inset:0;z-index:-1;background:var(--bg);background-image:var(--backdrop)}
-.login-card{background:var(--glass-float);border:1px solid var(--glass-line);border-radius:26px;box-shadow:var(--glass-hi),0 24px 60px rgba(0,0,0,.3);-webkit-backdrop-filter:blur(26px) saturate(1.4);backdrop-filter:blur(26px) saturate(1.4)}
-:root[data-mode="light"] .login-card{box-shadow:var(--glass-hi),0 24px 60px rgba(23,19,26,.12)}
-.lg-err{border-radius:12px}
-/* ===== 5 ธ.ค.: works like an app on phones — no pinch / double-tap zoom, no bounce at the top or bottom edge.
-   The page itself still scrolls normally (not a fixed body): fixing the body is what makes taps land in the wrong place on iPhone
-   once the keyboard has opened, and counting uses the keyboard all the time. ===== */
-html,body{overscroll-behavior:none;touch-action:pan-x pan-y}
-/* header: logo, round name and avatar always fit on one line — the round name gives way (… at the end) */
-header.top{min-width:0}
-.logo{flex:none}
-.roundchip{flex:0 1 auto;min-width:0;max-width:none}
-@media (max-width:480px){
-  .logo{gap:7px}.logo img{height:22px}
-  .logo span{font-size:10px;letter-spacing:.12em}
-  .roundchip{font-size:11.5px;padding:4px 10px}
-}
-@media (max-width:350px){.logo span{letter-spacing:.06em}}
-/* report dates: two equal boxes side by side that open the calendar */
-.ho-range{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.ho-range .field{min-width:0}
-button.ho-date{width:100%;min-width:0;height:42px;padding:0 12px;font:inherit;font-size:15px;font-weight:500;color:var(--ink);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;
-  background:color-mix(in srgb,var(--surface2) 55%,transparent);border:1px solid var(--glass-btn-line);border-radius:12px}
-@media (max-width:600px){button.ho-date{height:44px}}
-/* calendar */
-.cal{gap:10px}
-.cal-steps{width:100%}
-.cal-steps button{flex:1;display:flex;flex-direction:column;align-items:center;gap:0;padding:6px 8px;line-height:1.25;min-width:0}
-.cal-steps small{font-size:12px;font-weight:500;opacity:.8;white-space:nowrap}
-.cal-tip{text-align:center}
-.cal-nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.cal-nav b{font-size:15px}
-.cal-nav button.ghost{width:42px;height:42px;padding:0;font-size:20px;line-height:1;display:grid;place-items:center}
-.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
-.cal-wd span{font-size:12px;color:var(--muted);font-weight:600}
-.cal-days button{height:42px;border:0;border-radius:var(--rp);background:transparent;color:var(--ink);font:inherit;font-size:15px;font-variant-numeric:tabular-nums;cursor:pointer;padding:0}
-.cal-days button.mid{background:var(--accent-soft);color:var(--accent-text);border-radius:12px}
-.cal-days button.on{background:var(--accent);color:var(--accent-ink);font-weight:700;box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 35%,transparent)}
-.cal-days button.today:not(.on){box-shadow:inset 0 0 0 1.5px var(--glass-btn-line);font-weight:700}
-.cal-days button:disabled{opacity:.28;cursor:default}
-@media (hover:hover){.cal-days button:not(:disabled):not(.on):hover{background:var(--glass-btn)}}
-/* ===== Motion (มาตรฐานอนิเมชัน 4 ธ.ค.): only how things move — colours and layout stay as they were =====
-   Sliding highlight: each group of choices (bottom menu, filter switches, courier chips, report tiles) gets one .mo-pill
-   behind the chosen item; the item's own fill moves onto the pill so it can slide from the old choice to the new one. */
-.mo-glide{position:relative}
-.mo-glide > button,.mo-glide > .kpi{position:relative;z-index:1}
-.mo-pill{position:absolute;left:0;top:0;z-index:0;pointer-events:none}
-.seg.mo-glide > button[aria-pressed=true]{background:transparent}
-.seg > .mo-pill{background:var(--pill-act-bg);border-radius:var(--rp);box-shadow:0 4px 14px rgba(0,0,0,.18)}
-.seg.mo-glide > button[aria-pressed=true]{box-shadow:none}
-nav.tabs .in > .mo-pill{background:rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.12);border-radius:16px}
-.chips.mo-glide > .chip{background:transparent}
-.chips > .mo-pill{background:var(--pill-act-bg);border-radius:var(--rp);box-shadow:0 4px 14px rgba(0,0,0,.18)}
-.chips.mo-glide > .chip.on{border-color:transparent}
-.kpis.mo-glide > .kpi[aria-pressed=true]{outline:none}
-.kpis > .mo-pill{z-index:2;border-radius:16px;box-shadow:inset 0 0 0 2px var(--accent),0 0 18px color-mix(in srgb,var(--accent) 25%,transparent)}
-/* controls that sit in one row share one height: 42px on computers, 44px on phones (the big scan / qty / EXP boxes keep their size) */
-.toolbar > input,.toolbar > .seg,.toolbar > button.ghost,.seg.ho-tabs,.ho-filters > .seg,.ho-filters > input[type=search],.ho-range input,.ho-fgrid select,
-.grid2:not(.keep) > .field > input,.modal-body .grid2 input{height:42px}
-@media (max-width:600px){.toolbar > input,.toolbar > .seg,.toolbar > button.ghost,.seg.ho-tabs,.ho-filters > .seg,.ho-filters > input[type=search],.ho-range input,.ho-fgrid select,
-.grid2:not(.keep) > .field > input,.modal-body .grid2 input{height:44px}}
-.toolbar > input,.ho-filters > input[type=search],.ho-range input,.ho-fgrid select,.grid2:not(.keep) > .field > input,.modal-body .grid2 input{padding-block:0}
-/* labels of fields side by side: one line each, so the boxes under them line up */
-.grid2 > .field > label:not(.check),.ho-range .field > span,.ho-fgrid .field > span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (prefers-reduced-motion:no-preference){
-  .mo-pill.go{transition:transform .9s cubic-bezier(.16,1,.3,1),width .9s cubic-bezier(.16,1,.3,1),height .9s cubic-bezier(.16,1,.3,1);will-change:transform}
-  .mo-glide > button,.mo-glide > .chip{transition:color .6s ease}
-  /* page / tab change: blocks rise and fade in one after another */
-  @keyframes mo-rise{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
-  .mo-rv{animation:mo-rise .8s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--mo-i,0) * 55ms)}
-  /* something pushed by a switch slides to its new place (FLIP); something new fades in */
-  .mo-flip{transition:transform .9s cubic-bezier(.16,1,.3,1)}
-  @keyframes mo-fade{from{opacity:0}to{opacity:1}}
-  .mo-in{animation:mo-fade .5s ease both}
-  /* pop-ups: the dim backdrop fades in, the box rises a little (translate only: the signature pad measures its size on open) */
-  @keyframes mo-up{from{opacity:0;transform:translate3d(0,18px,0)}to{opacity:1;transform:none}}
-  .modal,.dlg:not([hidden]){animation:mo-fade .28s ease both}
-  .modal > .modal-card,.dlg:not([hidden]) > .card{animation:mo-up .5s cubic-bezier(.22,1,.36,1) both}
-  /* buttons, switches and menu items: press in a little, lift on hover (mouse only). Not inside pop-ups, so save / confirm there stay instant */
-  .wrap button,.wrap a.ghost,nav.tabs button,.login button,.kpi[data-act]{transition:transform .45s cubic-bezier(.22,1,.36,1),background-color .3s ease,color .6s ease,border-color .3s ease}
-  .wrap button:not(:disabled):active,.wrap a.ghost:active,nav.tabs button:active,.login button:not(:disabled):active{transform:scale(.96);transition-duration:.12s}
-  .sugg button:active,.sku > button.head:active,.jst-row:active,button.item.ho-row:active{transform:none}
-  @media (hover:hover) and (pointer:fine){
-    button.primary:not(:disabled):hover,button.ghost:not(:disabled):hover,a.ghost:hover,.iconbtn:hover,.roundchip:hover,.chip:not(.on):hover,.seg button:not([aria-pressed=true]):hover{transform:translateY(-1px)}
-    .kpi[data-act]:hover,label.ghost.ho-photo:hover{transform:scale(1.02)}
-  }
-  /* light / dark: colours ease over instead of snapping */
-  body{transition:background-color .4s ease,color .4s ease}
-  html.mo-theming *,html.mo-theming *::before,html.mo-theming *::after{transition:background-color .4s ease,color .4s ease,border-color .4s ease,fill .4s ease,stroke .4s ease!important}
-  /* calendar: the next month / the end-date step slides in */
-  @keyframes cal-in{from{opacity:0;transform:translate3d(10px,0,0)}to{opacity:1;transform:none}}
-  .cal-swap{animation:cal-in .5s cubic-bezier(.16,1,.3,1) both}
-  .cal-days button{transition:background-color .3s ease,color .3s ease,transform .45s cubic-bezier(.22,1,.36,1)}
-  .cal-days button:not(:disabled):active{transform:scale(.9);transition-duration:.12s}
-  /* the login card rises in */
-  .login:not([hidden]) .login-card{animation:mo-up .6s cubic-bezier(.22,1,.36,1) both}
-}
 </style>
 </head>
 <body>
@@ -697,6 +497,7 @@ nav.tabs .in > .mo-pill{background:rgba(255,255,255,.1);box-shadow:inset 0 1px 0
     <div id="expList"></div>
     <p class="hint" style="margin-top:10px">วันหมดอายุมาจากการนับในรอบนี้ (JST ไม่ได้บันทึก EXP) · "ขายไม่ทัน" ประมาณจากยอดขาย 30 วันใน JST โดยถือว่าขายล็อตที่หมดอายุก่อนออกก่อน (FEFO)</p>
   </section>
+  <p class="verline" id="verLine"></p>
 </div>
 
 <div id="toast" hidden></div>
@@ -730,8 +531,8 @@ nav.tabs .in > .mo-pill{background:rgba(255,255,255,.1);box-shadow:inset 0 1px 0
 </div>
 
 <nav class="tabs" aria-label="เมนู"><div class="in">
-  <button type="button" data-v="ho"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6h13v10H1zM14 10h4l4 3v3h-8"/><circle cx="5.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg>ส่งมอบ</button>
   <button type="button" data-v="count" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6v12M8 6v12M12 6v12M16 6v12M20 6v12"/></svg>นับ</button>
+  <button type="button" data-v="ho"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6h13v10H1zM14 10h4l4 3v3h-8"/><circle cx="5.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg>ส่งมอบ</button>
   <button type="button" data-v="sum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h16M4 10h16M4 15h10M4 20h7"/></svg>สรุปยอด</button>
   <button type="button" data-v="jst"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V8l9-5 9 5v13"/><path d="M7 21v-8h10v8M7 17h10"/></svg>สต๊อก JST</button>
   <button type="button" data-v="exp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>หมดอายุ</button>
@@ -774,7 +575,7 @@ function bootSave(){
   if (!S.me || !S.ready || !S.pin || !S.prodRev || !S.prodRaw) return;
   const t = tokTag(S.pin);
   if (bootProdRev !== S.prodRev && lsPut(BOOT_KEY + '.p', { t, rev: S.prodRev, list: S.prodRaw })) bootProdRev = S.prodRev; // the big part: written only when the list changed
-  lsPut(BOOT_KEY, { t, at: S.stale ? S.snapAt : Date.now(), roundId: S.roundId, me: S.me, version: S.version, productSync: S.productSync, rounds: S.rounds, counts: S.counts, rev: S.rev });
+  lsPut(BOOT_KEY, { t, at: S.stale ? S.snapAt : Date.now(), roundId: S.roundId, me: S.me, version: S.version, versionAt: S.versionAt, productSync: S.productSync, rounds: S.rounds, counts: S.counts, rev: S.rev });
   if (HO.list && !HO.stale) lsPut(BOOT_KEY + '.ho', { t, at: HO.listAt, list: HO.list });
 }
 function bootSaved(){
@@ -784,7 +585,7 @@ function bootSaved(){
   const ho = lsJson(BOOT_KEY + '.ho');
   bootProdRev = p.rev;
   return { at: b.at, ho: ho && ho.t === t && ho.list && dayOf(ho.at) === dayOf(Date.now()) ? ho : null, // "today" figures of another day are not shown
-    init: { me: b.me, version: b.version, productSync: b.productSync, products: p.list, productsRev: p.rev, rounds: same ? b.rounds : null, counts: same ? b.counts : [], rev: same ? b.rev : '' } };
+    init: { me: b.me, version: b.version, versionAt: b.versionAt, productSync: b.productSync, products: p.list, productsRev: p.rev, rounds: same ? b.rounds : null, counts: same ? b.counts : [], rev: same ? b.rev : '' } };
 }
 function bootForget(){ lsDel(BOOT_KEY); lsDel(BOOT_KEY + '.p'); lsDel(BOOT_KEY + '.ho'); bootProdRev = null; }
 
@@ -1175,8 +976,6 @@ $('#loc').value = lsGet('tmws.loc') || '';
 renderWho();
 updateExpMsg();
 
-// 5 ธ.ค.: no pinch-zoom of the app (iOS ignores user-scalable=no in the viewport tag, so block the gesture too)
-['gesturestart', 'gesturechange'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
 // keep the field being typed in visible above the on-screen keyboard
 const isTextInput = el => el && el.matches && el.matches('input:not([type=checkbox]):not([type=file])');
 const keepVisible = () => { const a = document.activeElement; if (isTextInput(a)) a.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
@@ -2055,6 +1854,9 @@ function authLost(){
 function renderMe(){
   const b = $('#meBtn'), n = (S.me && (S.me.name || S.me.username)) || '';
   b.hidden = !S.me; b.textContent = initial(n); b.title = 'บัญชีของฉัน: ' + n;
+  // ผู้ใช้สั่ง 11 ธ.ค.: เห็นเลขเวอร์ชันและเวลาอัปเดตล่าสุด (หน้าเว็บ = ตอน push, เซิร์ฟเวอร์ = ครั้งแรกที่เวอร์ชันนี้ทำงานหลัง Deploy)
+  $('#verLine').textContent = `หน้าเว็บ v${PAGE_BUILD} · อัปเดต ${PAGE_AT}` +
+    (S.version ? ` · เซิร์ฟเวอร์ v${S.version}${S.versionAt ? ' · อัปเดต ' + fmtTime(S.versionAt) : ''}` : '');
 }
 
 function openUserMenu(){
@@ -2066,29 +1868,11 @@ function openUserMenu(){
       ${me.role === 'admin' ? '<button class="ghost big" data-users>👥 จัดการผู้ใช้งาน</button>' : ''}
       <button class="ghost big" data-pw>🔑 เปลี่ยนรหัสผ่าน</button>
       <button class="ghost big danger" data-out>↪ ออกจากระบบ</button>
-    </div>
-    <div class="field"><label>ธีมสี</label><div class="seg" role="group" aria-label="ธีมสี" style="align-self:flex-start">
-      <button type="button" data-mode="dark" aria-pressed="${!isLight()}">มืด</button><button type="button" data-mode="light" aria-pressed="${isLight()}">สว่าง</button></div></div>
-    </div><div class="modal-foot"><span style="flex:1"></span><button class="ghost" data-x>ปิด</button></div>`);
+    </div></div><div class="modal-foot"><span style="flex:1"></span><button class="ghost" data-x>ปิด</button></div>`);
   $('[data-x]', md.el).onclick = md.close;
   const us = $('[data-users]', md.el); if (us) us.onclick = () => { md.close(); openUsersAdmin(); };
   const pwb = $('[data-pw]', md.el); if (pwb) pwb.onclick = () => { md.close(); openChangePassword(); };
   $('[data-out]', md.el).onclick = async () => { md.close(); await logout(); };
-  md.el.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {
-    setMode(b.dataset.mode);
-    md.el.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-  });
-}
-// light / dark (theme from 2NK petty cash; dark is the default). Saved on this device only.
-const isLight = () => document.documentElement.dataset.mode === 'light';
-function setMode(m){
-  const h = document.documentElement;
-  if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
-    h.classList.add('mo-theming'); clearTimeout(setMode._t); setMode._t = setTimeout(() => h.classList.remove('mo-theming'), 480);
-  }
-  if (m === 'light') h.dataset.mode = 'light'; else delete h.dataset.mode;
-  try { localStorage.setItem('sc.mode', m === 'light' ? 'light' : 'dark'); } catch {}
-  const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = m === 'light' ? '#f3f1f2' : '#0f0e14';
 }
 async function logout(){
   try { await run('logout', S.pin); } catch {}
@@ -2273,54 +2057,6 @@ function hoGoReport(o){
 // report period: f.from / f.to = 'YYYY-MM-DD' (local date); f.days = the quick button that set it (0 = picked by hand)
 const HO_REP_MAX_DAYS = 120;
 const hoYmd = ms => { const d = new Date(ms); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-// ---------- date range calendar (report filter) ----------
-// step 1 "เริ่มต้น": tap a day → step 2 "ถึง" opens by itself (days before the start are greyed) → tap a day → done.
-// Tapping "ถึงวันที่" starts at step 2 with the current start date. A tap outside or "ยกเลิก" changes nothing.
-const calYmd = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;
-function calLabel(ymd){ if (!ymd) return 'เลือกวันที่'; const [y, m, d] = ymd.split('-').map(Number); return `${d} ${TH_M[m - 1]} ${y + 543}`; }
-const TH_MONTH = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
-function pickRange(start, from, to, min, max, done){
-  let step = start === 'to' ? 'to' : 'from', a = from || max, b = to || max;
-  let view = (step === 'to' ? b : a).slice(0, 7); // yyyy-mm shown
-  const md = openModal(`<div class="modal-head">เลือกช่วงวันที่</div><div class="modal-body cal">
-      <div class="seg cal-steps" role="group" aria-label="ขั้นตอน"><button type="button" data-step="from"></button><button type="button" data-step="to"></button></div>
-      <p class="hint cal-tip"></p>
-      <div class="cal-nav"><button type="button" class="ghost" data-mv="-1" aria-label="เดือนก่อน">‹</button><b class="cal-title"></b><button type="button" class="ghost" data-mv="1" aria-label="เดือนถัดไป">›</button></div>
-      <div class="cal-grid cal-wd">${['อา','จ','อ','พ','พฤ','ศ','ส'].map(w => `<span>${w}</span>`).join('')}</div>
-      <div class="cal-grid cal-days"></div>
-    </div><div class="modal-foot"><span style="flex:1"></span><button class="ghost" data-x>ยกเลิก</button></div>`);
-  const $m = q => md.el.querySelector(q);
-  $m('[data-x]').onclick = md.close;
-  function draw(fresh){
-    const [y, m] = view.split('-').map(Number), first = new Date(y, m - 1, 1).getDay(), n = new Date(y, m, 0).getDate();
-    md.el.querySelectorAll('[data-step]').forEach(x => {
-      x.setAttribute('aria-pressed', String(x.dataset.step === step));
-      x.innerHTML = `${x.dataset.step === 'from' ? 'เริ่มต้น' : 'ถึง'} <small>${calLabel(x.dataset.step === 'from' ? a : b)}</small>`;
-    });
-    $m('.cal-tip').textContent = step === 'from' ? 'แตะวันเริ่มต้น แล้วเลือกวันสิ้นสุดต่อ' : 'แตะวันสิ้นสุด แล้วระบบจะโหลดข้อมูลให้';
-    $m('.cal-title').textContent = `${TH_MONTH[m - 1]} ${y + 543}`;
-    $m('[data-mv="-1"]').disabled = view <= min.slice(0, 7);
-    $m('[data-mv="1"]').disabled = view >= max.slice(0, 7);
-    const lo = step === 'to' ? (a > min ? a : min) : min;
-    let html = '<span></span>'.repeat(first);
-    for (let d = 1; d <= n; d++) {
-      const k = calYmd(y, m - 1, d), off = k < lo || k > max, ends = k === a || k === b, mid = k > a && k < b;
-      html += `<button type="button" data-day="${k}" class="${ends ? 'on' : mid ? 'mid' : ''}${k === max ? ' today' : ''}"${off ? ' disabled' : ''}>${d}</button>`;
-    }
-    const days = $m('.cal-days'); days.innerHTML = html;
-    if (fresh) { days.classList.remove('cal-swap'); void days.offsetWidth; days.classList.add('cal-swap'); }
-  }
-  md.el.addEventListener('click', e => {
-    const t = e.target.closest('button'); if (!t || t.disabled) return;
-    if (t.dataset.mv) { const [y, m] = view.split('-').map(Number), d = new Date(y, m - 1 + Number(t.dataset.mv), 1); view = calYmd(d.getFullYear(), d.getMonth(), 1).slice(0, 7); draw(true); }
-    else if (t.dataset.step) { step = t.dataset.step; draw(false); }
-    else if (t.dataset.day) {
-      if (step === 'from') { a = t.dataset.day; if (b < a) b = a; step = 'to'; draw(true); } // → the end date, same month
-      else { b = t.dataset.day; draw(false); setTimeout(() => { md.close(); done(a, b); }, 220); } // a moment to see the choice
-    }
-  });
-  draw(false);
-}
 function hoSetDays(n){ const f = HO.f; f.days = n; f.to = hoYmd(Date.now()); f.from = hoYmd(Date.now() - (n - 1) * 864e5); }
 // days the server has to send back so the period is covered
 const hoDaysBack = () => Math.min(HO_REP_MAX_DAYS, Math.ceil((Date.now() - new Date(HO.f.from + 'T00:00:00').getTime()) / 864e5) + 1);
@@ -2367,8 +2103,8 @@ function renderHoReport(el){
   let html = hoTabs() + `<div class="card ho-filters">
     <div class="seg" role="group">${[[1, 'วันนี้'], [7, '7 วัน'], [30, '30 วัน']].map(([d, t]) => `<button type="button" data-days="${d}" aria-pressed="${f.days === d && f.to === today}">${t}</button>`).join('')}</div>
     <div class="ho-range">
-      <div class="field"><span>ตั้งแต่วันที่</span><button type="button" class="ho-date" data-pick="from">${calLabel(f.from)}</button></div>
-      <div class="field"><span>ถึงวันที่</span><button type="button" class="ho-date" data-pick="to">${calLabel(f.to)}</button></div>
+      <label class="field"><span>ตั้งแต่วันที่</span><input type="date" data-d="from" value="${f.from}" min="${minDay}" max="${today}"></label>
+      <label class="field"><span>ถึงวันที่</span><input type="date" data-d="to" value="${f.to}" min="${minDay}" max="${today}"></label>
     </div>
     <div class="ho-fgrid">
       <label class="field"><span>ขนส่ง</span><select data-f="carrier">${opts(carriers, f.carrier, 'ทุกขนส่ง')}</select></label>
@@ -2406,11 +2142,12 @@ function renderHoReport(el){
   hoBind(el);
   const reload = () => { if (!HO.rep || HO.rep.err || (HO.rep.days || 0) < hoDaysBack()) hoReportLoad(); else renderHo(); };
   el.querySelectorAll('[data-days]').forEach(b => b.onclick = () => { hoSetDays(Number(b.dataset.days)); reload(); });
-  // 5 ธ.ค.: dates are picked in a calendar — start date first, then it moves on to the end date by itself; the report loads once both are set
-  el.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => pickRange(b.dataset.pick, f.from, f.to, minDay, today, (from, to) => {
-    if (from === f.from && to === f.to) return;
-    f.from = from; f.to = to; f.days = 0; reload();
-  }));
+  el.querySelectorAll('input[data-d]').forEach(x => x.onchange = () => {
+    if (!x.value) return;
+    f[x.dataset.d] = x.value < minDay ? minDay : x.value > today ? today : x.value; f.days = 0;
+    if (f.from > f.to) [f.from, f.to] = x.dataset.d === 'from' ? [f.from, f.from] : [f.to, f.to]; // keep from ≤ to
+    reload();
+  });
   el.querySelectorAll('select[data-f]').forEach(x => x.onchange = () => { f[x.dataset.f] = x.value; renderHo(); });
   const qi = el.querySelector('input[data-f=q]');
   qi.oninput = () => { f.q = qi.value; renderHo(); };
@@ -3089,24 +2826,36 @@ async function loadProducts(){
 // 23 พ.ย.: a phone that keeps the app open (or added to the home screen) went on using an old copy of this page after an update.
 // The page now looks at the published copy every few minutes; a newer build → reload when nobody is in the middle of something,
 // otherwise a bar at the top to tap.
-const PAGE_BUILD = '2026-12-05.1';
-let newBuild = '';
+const PAGE_BUILD = '2026-12-11.1', PAGE_AT = '11 ธ.ค. 11:09';
+let newBuild = '', newAt = '', buildAsked = false;
+const reloadBuild = () => location.replace(location.pathname + '?v=' + encodeURIComponent(newBuild));
 async function checkPageBuild(){
   if (IN_GAS || location.protocol === 'file:') return;
   try {
     if (!newBuild) {
       const txt = await (await fetch(location.pathname + '?_=' + Date.now(), { cache: 'no-store' })).text();
-      const m = txt.match(/const PAGE_BUILD = '([^']+)'/);
-      if (m && m[1] !== PAGE_BUILD) newBuild = m[1];
+      const m = txt.match(/const PAGE_BUILD = '([^']+)'(?:, PAGE_AT = '([^']+)')?/);
+      if (m && m[1] !== PAGE_BUILD) { newBuild = m[1]; newAt = m[2] || ''; }
     }
     if (!newBuild) return;
-    const busy = HO.cur || document.querySelector('.modal') || !$('#scanner').hidden || S.sel || ($('#code') && $('#code').value) || HO.pumping;
-    if (!busy) { location.replace(location.pathname + '?v=' + encodeURIComponent(newBuild)); return; }
+    const busy = document.body.classList.contains('locked') || HO.cur || document.querySelector('.modal') || !$('#scanner').hidden || S.sel || ($('#code') && $('#code').value) || HO.pumping;
+    // ผู้ใช้สั่ง 11 ธ.ค.: ป๊อปอัปแจ้งเวอร์ชันใหม่ กดอัปเดตได้เลย (ครั้งเดียวต่อเวอร์ชัน) — กำลังสแกน/กรอกอยู่ = แถบด้านบนแทน ไม่ขัดจังหวะ
+    if (!busy && !buildAsked) {
+      buildAsked = true;
+      const md = openModal(`<div class="modal-head">🔄 มีเวอร์ชันใหม่</div><div class="modal-body">
+        <p>หน้าเว็บ v${esc(newBuild)}${newAt ? ' · อัปเดต ' + esc(newAt) : ''}</p><p class="muted" style="font-size:13px">ตอนนี้ใช้ v${esc(PAGE_BUILD)} — กดอัปเดตแล้วหน้าจะโหลดใหม่ (ข้อมูลที่บันทึกแล้วไม่หาย)</p></div>
+        <div class="modal-foot"><span style="flex:1"></span><button class="ghost" data-later>ภายหลัง</button>
+        <button class="ghost" data-go style="background:var(--accent);color:var(--accent-ink);border-color:var(--accent)">อัปเดตเลย</button></div>`);
+      $('[data-go]', md.el).onclick = reloadBuild;
+      $('[data-later]', md.el).onclick = () => { md.close(); checkPageBuild(); };
+      return;
+    }
+    if (buildAsked && $('[data-go]')) return; // the pop-up is still open
     if (!$('#newBuildBar')) {
       const b = document.createElement('button');
       b.id = 'newBuildBar'; b.type = 'button'; b.textContent = '🔄 มีเวอร์ชันใหม่ — แตะเพื่ออัปเดต';
       b.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:9999;padding:10px 12px;border:0;border-radius:10px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:600';
-      b.onclick = () => location.replace(location.pathname + '?v=' + encodeURIComponent(newBuild));
+      b.onclick = reloadBuild;
       document.body.append(b);
     }
   } catch {}
@@ -3173,7 +2922,7 @@ async function bootFresh(){
   }
 }
 function applyInit(init){
-  S.me = init.me; S.version = init.version || S.version; S.productSync = init.productSync || null;
+  S.me = init.me; S.version = init.version || S.version; S.versionAt = init.versionAt || S.versionAt || 0; S.productSync = init.productSync || null;
   if (!init.productsRev || init.productsRev !== S.prodRev || !S.products.length) setProducts(init.products); // same list as on the screen: not rebuilt
   S.prodRev = init.productsRev || '';
   renderMe(); renderWho();
@@ -3184,9 +2933,6 @@ function applyInit(init){
 let timersOn = false;
 async function startApp(init, snapAt){
   applyInit(init);
-  // 4 ธ.ค.: the app opens on the handover tab (ส่งมอบ is first in the menu). Only on the first start of the page,
-  // so signing in again after a session timeout leaves the user where they were.
-  if (!timersOn && S.view === 'count') setView('ho');
   const lg = $('#login'); if (lg) lg.remove();
   document.body.classList.remove('locked');
   if (snapAt) {
@@ -3212,164 +2958,6 @@ document.addEventListener('visibilitychange', () => { wake(); if (document.visib
 window.addEventListener('pagehide', bootSave);
 
 boot();
-})();
-</script>
-<script>
-// ---------- motion layer (มาตรฐานอนิเมชัน 4 ธ.ค.) — only how things arrive and move; it never changes data or what is shown ----------
-// - sliding highlight in every group of choices: moves from the old choice to the new one (in place or after a redraw)
-// - blocks rise in one after another when the user changes page / tab; list rows when the user changes a filter
-//   (never on the 8-second sync, saves or scans)
-// - in pop-ups, what a switch pushes slides to its new place and what appears fades in
-// - nothing moves when the phone asks for reduced motion
-(() => {
-const mq = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null;
-const still = () => !mq || mq.matches;
-const shown = el => !!(el.offsetWidth || el.offsetHeight);
-
-// ---- sliding highlight ----
-const GROUPS = [
-  { sel: 'nav.tabs .in', items: ':scope > button', on: b => b.getAttribute('aria-current') === 'page', inset: [6, 4] },
-  { sel: '.seg', items: ':scope > button', on: b => b.getAttribute('aria-pressed') === 'true' },
-  { sel: '.chips', items: ':scope > button.chip', on: b => b.classList.contains('on') },
-  { sel: '.kpis', items: ':scope > .kpi[aria-pressed]', on: b => b.getAttribute('aria-pressed') === 'true' },
-];
-const ALL = GROUPS.map(g => g.sel).join(',');
-const mem = new Map(); // group → where its highlight was {x, y, w, h, id}: a redrawn group starts there and slides
-const sig = el => Object.entries(el.dataset).map(kv => kv.join('=')).join('&') || el.textContent.trim();
-const keyOf = (box, g, items) => { const host = box.closest('section[id], .modal, .dlg'); return (host ? host.id || host.className : '') + '|' + (box.id || g.sel) + '|' + items.map(sig).join(','); };
-function rectOf(b, g){
-  const i = g.inset || [0, 0];
-  return { x: b.offsetLeft + i[0], y: b.offsetTop + i[1], w: b.offsetWidth - 2 * i[0], h: b.offsetHeight - 2 * i[1] };
-}
-const put = (p, r) => { p.style.width = r.w + 'px'; p.style.height = r.h + 'px'; p.style.transform = `translate3d(${r.x}px,${r.y}px,0)`; };
-const sameR = (a, b) => a && b && Math.abs(a.x - b.x) < .5 && Math.abs(a.y - b.y) < .5 && Math.abs(a.w - b.w) < .5 && Math.abs(a.h - b.h) < .5;
-// where a highlight is on screen at `now` while it slides (the same curve as the CSS: cubic-bezier(.16,1,.3,1), 0.9 s)
-function ease(t){
-  const bx = s => 3 * .16 * s * (1 - s) * (1 - s) + 3 * .3 * s * s * (1 - s) + s * s * s, by = s => 3 * s * (1 - s) * (1 - s) + 3 * s * s * (1 - s) + s * s * s;
-  let lo = 0, hi = 1; for (let i = 0; i < 20; i++) { const m = (lo + hi) / 2; if (bx(m) < t) lo = m; else hi = m; }
-  return by((lo + hi) / 2);
-}
-function seenAt(m, now){
-  if (!m || !m.from || !(now - m.t0 < 900)) return m;
-  const k = ease((now - m.t0) / 900), mix = (a, b) => a + (b - a) * k;
-  return { x: mix(m.from.x, m.x), y: mix(m.from.y, m.y), w: mix(m.from.w, m.w), h: mix(m.from.h, m.h) };
-}
-function sync(box, g, quiet){
-  const items = [...box.querySelectorAll(g.items)], on = items.filter(g.on);
-  let pill = box.querySelector(':scope > .mo-pill');
-  if (on.length !== 1 || items.length < 2) { if (pill) pill.remove(); if (box.classList.contains('mo-glide')) box.classList.remove('mo-glide'); return; }
-  if (!shown(box)) return; // hidden: placed when it shows
-  if (!box.classList.contains('mo-glide')) box.classList.add('mo-glide');
-  const b = on[0], to = rectOf(b, g), id = sig(b), key = keyOf(box, g, items), now = performance.now(), m = mem.get(key);
-  let from = null;
-  if (!pill) {
-    pill = document.createElement('span'); pill.className = 'mo-pill'; pill.setAttribute('aria-hidden', 'true'); box.prepend(pill);
-    // redrawn: start where the old highlight is (another choice, or the same one still on its way there)
-    const at = seenAt(m, now);
-    if (at && (m.id !== id || at !== m) && !sameR(at, to) && !quiet && !still()) {
-      from = at; put(pill, at); void pill.offsetWidth; pill.classList.add('go'); pill._until = now + 950;
-      requestAnimationFrame(() => put(pill, to));
-    } else put(pill, to);
-  } else if (pill._id !== id) { // switched in place
-    if (!quiet && !still()) { from = seenAt(m, now) || pill._r; if (!pill.classList.contains('go')) pill.classList.add('go'); pill._until = now + 950; } else pill.classList.remove('go');
-    put(pill, to);
-  } else if (!sameR(pill._r, to)) { // same choice, the group changed size (resize, a number in a chip changed)
-    if (!(pill._until > now) && pill.classList.contains('go')) pill.classList.remove('go');
-    put(pill, to);
-  }
-  pill._id = id; pill._r = to;
-  mem.set(key, Object.assign({ id }, to, from ? { from, t0: now } : m && m.id === id && m.from && now - m.t0 < 900 ? { from: m.from, t0: m.t0 } : {}));
-}
-function syncAll(quiet){ for (const g of GROUPS) document.querySelectorAll(g.sel).forEach(box => sync(box, g, quiet)); }
-
-// ---- FLIP in pop-ups: a switch shows / hides a line → what is below slides instead of jumping ----
-const tops = new WeakMap();
-function flipBody(body){
-  const base = body.offsetTop, seen = tops.has(body); tops.set(body, 1);
-  for (const el of body.children) {
-    const t = el.offsetTop - base, hh = el.offsetHeight, old = tops.get(el);
-    tops.set(el, { t, h: hh });
-    if (!seen || still()) continue;
-    if (!old) { if (hh) fadeIn(el); continue; }
-    if (!old.h && hh) { fadeIn(el); continue; }
-    if (!hh || Math.abs(old.t - t) < 1) continue;
-    let rest = 0; // already sliding: start from where it is on screen now
-    try { rest = new DOMMatrixReadOnly(getComputedStyle(el).transform === 'none' ? undefined : getComputedStyle(el).transform).m42; } catch {}
-    el.classList.remove('mo-flip'); el.style.transform = `translate3d(0,${old.t - t + rest}px,0)`; void el.offsetWidth;
-    el.classList.add('mo-flip'); el.style.transform = '';
-    clearTimeout(el._flipT); el._flipT = setTimeout(() => el.classList.remove('mo-flip'), 950);
-  }
-}
-function fadeIn(el){ if (still()) return; el.classList.remove('mo-in'); void el.offsetWidth; el.classList.add('mo-in'); clearTimeout(el._inT); el._inT = setTimeout(() => el.classList.remove('mo-in'), 600); }
-
-// ---- entrance when the user changes page / tab / filter ----
-const LOADING = '.lbar[data-fn=hoList],.lbar[data-fn=hoReport],.lbar[data-fn=expiryReport]'; // main data still coming: wait for it
-const PAGE_BLOCKS = '#countForm,.card,.kpis > .kpi,.list > *,.empty,.warnbox,.notice,.ho-issues,.ho-miss,.jst-card,.seg.ho-tabs,button.ho-start,.ho-check,.toolbar,section > h2,#hoDash > h2';
-const LIST_BLOCKS = '.list > *,.empty';
-let pending = null, cleanT = 0;
-function want(kind){ pending = { kind, at: Date.now() }; requestAnimationFrame(() => requestAnimationFrame(tryPlay)); }
-function tryPlay(){
-  if (!pending) return;
-  if (still() || Date.now() - pending.at > 15e3) { pending = null; return; }
-  const sec = [...document.querySelectorAll('.wrap > section')].find(s => !s.hidden);
-  if (!sec || sec.querySelector(LOADING)) return;
-  const kind = pending.kind; pending = null;
-  const vh = innerHeight, pick = [];
-  for (const el of sec.querySelectorAll(kind === 'page' ? PAGE_BLOCKS : LIST_BLOCKS)) {
-    if (pick.length >= (kind === 'page' ? 24 : 12)) break;
-    if (!shown(el) || pick.some(p => p.contains(el))) continue;
-    const r = el.getBoundingClientRect(); if (r.top > vh || r.bottom < 0) continue; // only what is on screen: stays light on phones
-    pick.push(el);
-  }
-  pick.forEach((el, i) => { el.style.setProperty('--mo-i', Math.min(i, 10)); el.classList.remove('mo-rv'); void el.offsetWidth; el.classList.add('mo-rv'); });
-  if (kind === 'page') sec.querySelectorAll('.kpi .v,.ho-gapkpi .v').forEach(el => countUp(el));
-  clearTimeout(cleanT);
-  cleanT = setTimeout(() => document.querySelectorAll('.mo-rv').forEach(el => { el.classList.remove('mo-rv'); el.style.removeProperty('--mo-i'); }), 1900);
-}
-// summary numbers run up from 0 (~1.1 s); the last frame is always the original text
-const NUM = /\d[\d,]*(?:\.\d+)?/g;
-function countUp(el){
-  if (el.children.length) return;
-  const final = el.textContent, nums = final.match(NUM);
-  if (!nums || !nums.some(t => parseFloat(t.replace(/,/g, '')) > 0)) return;
-  const frame = p => final.replace(NUM, tok => { const v = parseFloat(tok.replace(/,/g, '')); return v > 0 ? Math.round(v * p).toLocaleString('en-US', { useGrouping: tok.includes(',') }) : tok; });
-  let done = false; const finish = () => { if (done) return; done = true; if (el.isConnected && el.textContent !== final) el.textContent = final; };
-  const t0 = performance.now() + 150, dur = 1100;
-  el.textContent = frame(0);
-  const tick = now => {
-    if (done || !el.isConnected) return;
-    const p = (now - t0) / dur;
-    if (p >= 1) return finish();
-    if (p > 0) el.textContent = frame(1 - Math.pow(1 - p, 4));
-    requestAnimationFrame(tick);
-  };
-  requestAnimationFrame(tick); setTimeout(finish, 1400);
-}
-
-// a tap on a menu item / switch / tile: the user asked for another view
-document.addEventListener('click', e => {
-  const t = e.target.closest && e.target.closest('button,.kpi[data-act]'); if (!t) return;
-  if (t.closest('.modal,.dlg')) return; // pop-ups: the switch slides, nothing else replays
-  const box = t.parentElement;
-  if (t.id === 'roundChip' || t.id === 'hoBackBtn' || t.dataset.act === 'go' || (box && (box.matches('nav.tabs .in') || box.classList.contains('ho-tabs')))) want('page');
-  else if (box && box.matches(ALL) && t.matches(GROUPS.map(g => g.items.replace(':scope > ', '')).join(','))) want('list');
-}, true);
-
-new MutationObserver(list => {
-  let hit = false;
-  for (const m of list) {
-    if (m.type === 'attributes') { if (m.attributeName !== 'class' || m.target === document.body || m.target.classList.contains('chip')) hit = true; }
-    else for (const n of m.addedNodes) if (n.nodeType === 1 && (n.matches(ALL) || n.querySelector(ALL))) { hit = true; break; }
-    if (hit) break;
-  }
-  if (hit) syncAll(false);
-  document.querySelectorAll('.modal .modal-body').forEach(flipBody);
-  for (const m of list) if (m.type === 'attributes' && m.attributeName === 'hidden' && !m.target.hidden && m.target.closest('.modal-body') && !m.target.matches('.modal-body > *')) fadeIn(m.target);
-  tryPlay();
-}).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-pressed', 'aria-current', 'class', 'hidden'] });
-addEventListener('resize', () => syncAll(true));
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => syncAll(true));
-syncAll(true);
 })();
 </script>
 </body>
