@@ -2770,7 +2770,12 @@ async function hoDel(p, btn){
 }
 $('#hoForm').addEventListener('submit', e => { e.preventDefault(); const v = $('#hoCode').value.trim(); if (!v) return; hoAdd(v); $('#hoCode').value = ''; $('#hoCode').focus(); });
 $('#hoCam').addEventListener('click', () => { scanFor = 'ho'; openScanner(); });
-$('#hoBackBtn').addEventListener('click', hoBack);
+// 11 ธ.ค.: ← กลับ threw away the scans still waiting to be sent (slow signal: 4 boxes scanned, 1 saved) — now it asks first
+$('#hoBackBtn').addEventListener('click', async () => {
+  const n = HO.items.filter(p => p.state === 'sending').length;
+  if (n && !await confirmBox('ยังบันทึกไม่เสร็จ ' + num(n) + ' กล่อง', 'ถ้าออกตอนนี้ กล่องที่ยังขึ้น "กำลังบันทึก…" จะไม่ถูกบันทึกเข้ารายงาน\nรอให้บันทึกครบก่อน (ตรวจสัญญาณเน็ตถ้าค้างนาน)', 'ออกเลย ไม่บันทึก', true)) return;
+  hoBack();
+});
 $('#hoCancel').addEventListener('click', async () => {
   if (!HO.cur || !await confirmBox('ยกเลิกรอบนี้?', 'รอบที่ยังไม่ได้สแกนจะถูกยกเลิก', 'ยกเลิกรอบ', true)) return;
   try { await run('hoCancel', S.pin, HO.cur.id); toast('ยกเลิกรอบแล้ว'); hoBack(); } catch (e) { toast(errMsg(e)); }
