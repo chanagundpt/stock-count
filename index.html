@@ -1070,6 +1070,15 @@ const SFX = {
   bad: [[160, .55, 'sawtooth', .95]],
 };
 let master = null;
+// 11 ธ.ค.: เสียงที่เจ้าของเลือกเอง (ไฟล์ใน sounds/ ตัดช่วงเงียบหัวท้ายแล้ว) — โหลดครั้งแรกที่แตะจอ; ยังโหลดไม่เสร็จ/โหลดไม่ได้ = ใช้เสียงสังเคราะห์ด้านบนแทน
+const SFX_FILES = { tick: 'sounds/tick.mp3', ok: 'sounds/ok.mp3', warn: 'sounds/warn.mp3', dup: 'sounds/dup.mp3', bad: 'sounds/bad.mp3' }, SFX_VER = '1';
+const SFX_BUF = {};
+let sfxLoading = false, sfxSrc = null;
+function sfxLoad(){
+  if (sfxLoading || !audio) return; sfxLoading = true;
+  Object.keys(SFX_FILES).forEach(k => fetch(SFX_FILES[k] + '?v=' + SFX_VER).then(r => r.ok ? r.arrayBuffer() : Promise.reject())
+    .then(ab => audio.decodeAudioData(ab, b => { SFX_BUF[k] = b; }, () => {})).catch(() => {}));
+}
 function ensureAudio(){
   // iPhone: "playback" plays even when the ring/silent switch is on silent and at full media volume
   try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch {}
@@ -1082,6 +1091,7 @@ function ensureAudio(){
       master = audio.createGain(); master.gain.value = 1; master.connect(comp); comp.connect(audio.destination);
     }
   } catch {}
+  sfxLoad();
   return audio;
 }
 // spoken Thai for problems, so the scanner hears what happened without looking
@@ -1093,17 +1103,25 @@ function say(text){
     speechSynthesis.speak(u);
   } catch {}
 }
+/** returns how long the sound lasts (ms) — spoken words wait for it */
 function sfx(kind){
-  const a = ensureAudio(); if (!a) return;
+  try { navigator.vibrate && navigator.vibrate(kind === 'bad' ? [200, 80, 200] : kind === 'dup' ? [80, 50, 80, 50, 80] : kind === 'warn' ? [100, 60, 100] : 40); } catch {}
+  const a = ensureAudio(); if (!a) return 0;
+  const buf = SFX_BUF[kind];
+  if (buf) {
+    // a new sound cuts the one still playing (fast scanning: the latest result is the one heard)
+    try { if (sfxSrc) sfxSrc.stop(); } catch {}
+    try { const src = a.createBufferSource(); src.buffer = buf; src.connect(a.destination); src.start(); sfxSrc = src; return buf.duration * 1000; } catch {}
+  }
+  let t = a.currentTime + .01;
   try {
-    let t = a.currentTime + .01;
     for (const [f, d, type, vol] of SFX[kind] || []) {
       if (f) { const o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = f;
         g.gain.setValueAtTime(vol, t); g.gain.setValueAtTime(vol, t + d * .7); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(master || a.destination); o.start(t); o.stop(t + d); }
       t += d;
     }
   } catch {}
-  try { navigator.vibrate && navigator.vibrate(kind === 'bad' ? [200, 80, 200] : kind === 'dup' ? [80, 50, 80, 50, 80] : kind === 'warn' ? [100, 60, 100] : 40); } catch {}
+  return Math.max(0, (t - a.currentTime) * 1000);
 }
 // phones only allow sound after a tap: unlock it on the first touch
 document.addEventListener('pointerdown', () => { ensureAudio(); try { window.speechSynthesis && speechSynthesis.speak(new SpeechSynthesisUtterance(' ')); } catch {} }, { once: true });
@@ -2483,9 +2501,12 @@ function hoPop(kind, title, sub){
   el.hidden = false; clearTimeout(popT); popT = setTimeout(() => { el.hidden = true; }, 2000);
 }
 /** one call per scan result: sound + vibration + spoken words (problems only) + popup + message line */
+let sayT;
 function hoFeedback(kind, title, sub, words){
-  sfx(kind); hoPop(kind, title, sub);
-  if (words) say(words);
+  const ms = sfx(kind); hoPop(kind, title, sub);
+  // words after the sound (the chosen sounds are 1–1.5 s); a newer result cancels words not yet spoken
+  clearTimeout(sayT);
+  if (words) sayT = setTimeout(() => say(words), Math.min(ms || 0, 1600));
   hoSay(kind === 'ok' ? 'ok' : kind === 'warn' ? 'warn' : 'bad', title + (sub ? ' · ' + sub : ''));
 }
 /** fromCam: read by the camera (junk is ignored quietly); typed / scanner-gun input always gets feedback */
@@ -2971,7 +2992,7 @@ async function loadProducts(){
 // 23 พ.ย.: a phone that keeps the app open (or added to the home screen) went on using an old copy of this page after an update.
 // The page now looks at the published copy every few minutes; a newer build → reload when nobody is in the middle of something,
 // otherwise a bar at the top to tap.
-const PAGE_BUILD = '2026-12-11.3', PAGE_AT = '11 ธ.ค. 20:30';
+const PAGE_BUILD = '2026-12-11.4', PAGE_AT = '11 ธ.ค. 21:45';
 let newBuild = '', newAt = '', buildAsked = false;
 const reloadBuild = () => location.replace(location.pathname + '?v=' + encodeURIComponent(newBuild));
 async function checkPageBuild(){
