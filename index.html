@@ -2164,7 +2164,7 @@ function renderHoReport(el){
       <div class="kpi${uncOpen ? ' alert' : ''}" data-act="stat" data-stat="unchecked" role="button" tabindex="0" aria-pressed="${f.status === 'unchecked'}"><div class="v" style="color:${rejOld ? 'var(--muted)' : uncOpen ? 'var(--bad)' : 'var(--ok)'}">${rejOld ? '—' : num(uncOpen)}</div><div class="l">🕓 ยังไม่ได้ตรวจสอบออเดอร์</div></div>
       <div class="kpi${allOpen ? ' alert' : ''}" data-act="stat" data-stat="rejected" role="button" tabindex="0" aria-pressed="${f.status === 'rejected'}"><div class="v" style="color:${rejOld ? 'var(--muted)' : allOpen ? 'var(--bad)' : 'var(--ok)'}">${rejOld ? '—' : num(allOpen)}</div><div class="l">⛔ สแกนไม่ผ่าน (ทั้งหมด)</div></div></div>
       <div class="toolbar"><button class="ghost" data-act="csv" ${(un ? gapMiss.length : rj ? rejRows.length : rows.length) ? '' : 'disabled'}>ดาวน์โหลด Excel (.csv)</button>
-      ${un ? `<button class="ghost" data-act="gap" ${HO.gap && HO.gap.loading ? 'disabled' : ''}>🔄 เทียบกับ JST ใหม่</button>` : ''}
+      <button class="ghost" data-act="gap" ${HO.gap && HO.gap.loading ? 'disabled' : ''}>🔄 ดึงข้อมูลจาก JST ใหม่</button>
       <span class="hint">${un ? gapTile.note : rj ? (rejOld ? '' : `${num(rejRows.length)} เลข · ยังไม่ผ่าน ${num(rejOpen)} · ภายหลังสแกนผ่านแล้ว ${num(rejRows.length - rejOpen)} · ข้อมูล ${hoTime(R.at)}`) : HO.repLoading ? 'กำลังโหลด…' : R ? 'ข้อมูล ' + hoTime(R.at) : ''}</span></div>`;
     if (un) html += hoGapList(gapMiss);
     else if (rj) html += hoRejList(rejRows, rejOld);
@@ -3002,7 +3002,7 @@ async function loadProducts(){
 // 23 พ.ย.: a phone that keeps the app open (or added to the home screen) went on using an old copy of this page after an update.
 // The page now looks at the published copy every few minutes; a newer build → reload when nobody is in the middle of something,
 // otherwise a bar at the top to tap.
-const PAGE_BUILD = '2026-12-11.5', PAGE_AT = '11 ธ.ค. 22:05';
+const PAGE_BUILD = '2026-12-12.1', PAGE_AT = '12 ธ.ค. 09:58';
 let newBuild = '', newAt = '', buildAsked = false;
 const reloadBuild = () => location.replace(location.pathname + '?v=' + encodeURIComponent(newBuild));
 async function checkPageBuild(){
