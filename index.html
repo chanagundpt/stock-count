@@ -2573,6 +2573,8 @@ async function hoPump(){
       if (!all.length) break;
       const p = all.slice().reverse().find(x => !(x.wait > now)); // oldest first; boxes waiting to try again are skipped until their time
       if (!p) { await nap(Math.max(200, Math.min(1000, Math.min(...all.map(x => x.wait)) - now))); continue; }
+      // 14 ธ.ค.: กล่องค้างในเครื่องจากการเปิดแอปครั้งก่อน (resumed) ผลออกเงียบๆ — ไม่ขึ้นป๊อปอัป/เสียง ให้คนที่เพิ่งเปิดแอปเข้าใจผิดว่าตัวเองสแกน
+      const fb = p.resumed ? (k, t, s) => { hoSay(k === 'ok' ? 'ok' : k === 'warn' ? 'warn' : 'bad', 'กล่องที่ค้างในเครื่องตั้งแต่ ' + hoTime(p.at) + ': ' + t + (s ? ' · ' + s : '')); } : hoFeedback;
       if (HO.cur) HO.rid = HO.cur.id;
       if (!HO.rid) { // back on the home screen / app reopened: today's shared round
         try { HO.rid = (await run('hoStart', S.pin, '')).id; }
@@ -2587,10 +2589,10 @@ async function hoPump(){
         p.warn = hoJstWarn(p.jstLookup, '');
         const j = p.jstLookup || {};
         if (!p.warn && p.fast && !p.jstWait && !p.resumed) { /* already answered from the waiting-for-pickup list */ }
-        else if (!p.warn) hoFeedback('ok', 'ส่งมอบสำเร็จ', (p.scanCode ? 'จับคู่จากเลข ' + p.scanCode + ' → ' : '') + p.tracking + (p.carrier ? ' · ' + p.carrier : ''));
-        else if (p.warn.bad) hoFeedback('bad', 'ออเดอร์ถูกยกเลิกใน JST — อย่าส่ง', p.tracking, 'ออเดอร์ยกเลิก อย่าส่ง');
-        else if (j.error) hoFeedback('warn', 'บันทึกแล้ว · ยังเช็ก JST ไม่ได้', p.tracking);
-        else hoFeedback('warn', 'ไม่พบออเดอร์ใน JST — แยกไว้', p.tracking, 'ไม่พบออเดอร์ แยกไว้');
+        else if (!p.warn) fb('ok', 'ส่งมอบสำเร็จ', (p.scanCode ? 'จับคู่จากเลข ' + p.scanCode + ' → ' : '') + p.tracking + (p.carrier ? ' · ' + p.carrier : ''));
+        else if (p.warn.bad) fb('bad', 'ออเดอร์ถูกยกเลิกใน JST — อย่าส่ง', p.tracking, 'ออเดอร์ยกเลิก อย่าส่ง');
+        else if (j.error) fb('warn', 'บันทึกแล้ว · ยังเช็ก JST ไม่ได้', p.tracking);
+        else fb('warn', 'ไม่พบออเดอร์ใน JST — แยกไว้', p.tracking, 'ไม่พบออเดอร์ แยกไว้');
       }
       catch (e) {
         const m = e.message || '';
@@ -2604,31 +2606,31 @@ async function hoPump(){
           try { const h = await run('hoStart', S.pin, ''); HO.rid = h.id; if (HO.cur && HO.cur.id === rid) { HO.cur.id = h.id; HO.curRev = ''; } } catch {}
           later(1, 'กำลังลองใหม่');
         }
-        else if (/^HO_NOT_FOUND/.test(m)) { drop(); HO.rejected.set(p.tracking, Date.now()); hoFeedback('bad', 'ไม่พบเลข tracking / เลข order', p.tracking + ' · ไม่ได้บันทึก', 'ไม่พบเลขพัสดุ'); }
+        else if (/^HO_NOT_FOUND/.test(m)) { drop(); HO.rejected.set(p.tracking, Date.now()); fb('bad', 'ไม่พบเลข tracking / เลข order', p.tracking + ' · ไม่ได้บันทึก', 'ไม่พบเลขพัสดุ'); }
         else if (/^HO_BLOCKED/.test(m)) {
           const [tr, why] = m.replace(/^HO_BLOCKED:\s*/, '').split('|');
           drop(); HO.rejected.set(p.send || p.tracking, Date.now());
           // order still "รอจัดส่ง" in JST (not checked by the packing team) → send the box back to be checked
-          if (/^ยังไม่ได้ตรวจสอบออเดอร์/.test(why || '')) hoFeedback('bad', 'ยังไม่ได้ตรวจสอบออเดอร์', 'ส่งกล่องกลับให้พนักงานตรวจสอบออเดอร์ก่อน · ' + tr + ' · ไม่ได้บันทึก', 'ยังไม่ได้ตรวจสอบออเดอร์');
-          else hoFeedback('bad', 'ห้ามส่งมอบ — แยกกล่องนี้ออก', (why || '') + ' · ' + tr + ' · ไม่ได้บันทึก', 'ห้ามส่ง แยกกล่องนี้ออก');
+          if (/^ยังไม่ได้ตรวจสอบออเดอร์/.test(why || '')) fb('bad', 'ยังไม่ได้ตรวจสอบออเดอร์', 'ส่งกล่องกลับให้พนักงานตรวจสอบออเดอร์ก่อน · ' + tr + ' · ไม่ได้บันทึก', 'ยังไม่ได้ตรวจสอบออเดอร์');
+          else fb('bad', 'ห้ามส่งมอบ — แยกกล่องนี้ออก', (why || '') + ' · ' + tr + ' · ไม่ได้บันทึก', 'ห้ามส่ง แยกกล่องนี้ออก');
         }
         else if (/^HO_JST_DOWN/.test(m)) {
           // JST did not answer: kept and asked again by itself (was: dropped, "scan again" — boxes went out unscanned)
           const first = !p.jstWait; p.jstWait = true; later(0, 'JST ไม่ตอบ — ระบบลองเช็กให้เองอัตโนมัติ');
           if (first) {
             clientLog({ fn: 'hoScan', kind: 'jst_down_queued', msg: m, detail: p.tracking });
-            if (!p.fast) hoFeedback('warn', 'JST ไม่ตอบ — วางกล่องนี้แยกไว้ก่อน', p.tracking + ' · ระบบเช็กให้เองอัตโนมัติ ผ่านแล้วจะมีเสียงบอก', 'แยกไว้ก่อน');
+            if (!p.fast) fb('warn', 'JST ไม่ตอบ — วางกล่องนี้แยกไว้ก่อน', p.tracking + ' · ระบบเช็กให้เองอัตโนมัติ ผ่านแล้วจะมีเสียงบอก', 'แยกไว้ก่อน');
           }
         }
         else if (/สแกนไปแล้ว/.test(m)) {
           drop(); [p.send, p.tracking].forEach(x => { if (x) HO.done.add(String(x)); });
           // sent again after the answer got lost (no signal): the server already has it from this phone — that is a success, not a duplicate
-          if (p.tries && m.endsWith('โดย ' + myName())) { hoFeedback('ok', 'ส่งมอบสำเร็จ', p.tracking + ' · บันทึกไว้แล้ว'); if (HO.cur) hoReloadCur(true); }
-          else hoFeedback('dup', 'สแกนซ้ำ', m.replace(/^\S+\s*/, ''), 'สแกนซ้ำ');
+          if (p.tries && m.endsWith('โดย ' + myName())) { fb('ok', 'ส่งมอบสำเร็จ', p.tracking + ' · บันทึกไว้แล้ว'); if (HO.cur) hoReloadCur(true); }
+          else fb('dup', 'สแกนซ้ำ', m.replace(/^\S+\s*/, ''), 'สแกนซ้ำ');
         }
         // several phones at once: the server queue was full / Google limited simultaneous runs → wait and send it again (no limit: it stays on the phone)
         else if (RETRYABLE.test(m)) later(0, 'ระบบไม่ว่าง — กำลังลองใหม่');
-        else { p.state = 'error'; p.err = errMsg(e); clientLog({ fn: 'hoScan', kind: 'scan_failed', msg: m, detail: p.tracking }); hoFeedback('bad', 'ไม่ได้บันทึก', p.err, 'ไม่ได้บันทึก'); }
+        else { p.state = 'error'; p.err = errMsg(e); clientLog({ fn: 'hoScan', kind: 'scan_failed', msg: m, detail: p.tracking }); fb('bad', 'ไม่ได้บันทึก', p.err, 'ไม่ได้บันทึก'); }
       }
       hoQSave();
       if (HO.cur) renderHoScan(); else if (S.view === 'ho' && HO.tab !== 'report') renderHo();
@@ -3002,7 +3004,7 @@ async function loadProducts(){
 // 23 พ.ย.: a phone that keeps the app open (or added to the home screen) went on using an old copy of this page after an update.
 // The page now looks at the published copy every few minutes; a newer build → reload when nobody is in the middle of something,
 // otherwise a bar at the top to tap.
-const PAGE_BUILD = '2026-12-12.2', PAGE_AT = '12 ธ.ค. 10:46';
+const PAGE_BUILD = '2026-12-14.1', PAGE_AT = '14 ธ.ค. 16:25';
 let newBuild = '', newAt = '', buildAsked = false;
 const reloadBuild = () => location.replace(location.pathname + '?v=' + encodeURIComponent(newBuild));
 async function checkPageBuild(){
