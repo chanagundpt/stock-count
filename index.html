@@ -201,6 +201,7 @@ body.locked .wrap, body.locked nav.tabs, body.locked #toast:not(.keep){display:n
 a.ghost.big{font-size:15px;padding:11px 14px;text-align:left;display:block}
 .login .ver{position:fixed;bottom:10px;right:14px;color:var(--muted);font-size:11.5px}
 @media all{html.dark .login-brand img{filter:brightness(0) invert(.92)}}
+.avatar .lb{display:none}
 .avatar{flex:none;width:32px;height:32px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:700;font-size:14px;cursor:pointer;display:grid;place-items:center}
 .modal{position:fixed;inset:0;z-index:60;background:rgb(0 0 0 / .45);display:flex;align-items:center;justify-content:center;padding:16px}
 .modal-card{width:100%;max-width:420px;max-height:calc(100% - 16px);overflow:auto;background:var(--surface);color:var(--ink);border-radius:16px;box-shadow:0 20px 60px rgb(0 0 0 / .25);display:flex;flex-direction:column}
@@ -425,14 +426,19 @@ html.dark nav.tabs button[aria-current=page] svg{color:#D45A22}
   body:not(.locked):not(.ho-only) header.top .logo img{height:34px;filter:brightness(0) invert(.96)}
   body:not(.locked):not(.ho-only) header.top .logo span{color:var(--side-ink);font-size:11.5px}
   /* ผู้ใช้สั่ง: ชิปรอบนับ / บรรทัดซิงก์ / ปุ่มธีม / บัญชี อยู่ท้ายแถบเมนูซ้าย แทนแถบบน */
-  body:not(.locked):not(.ho-only) nav.tabs{padding-bottom:178px}
+  body:not(.locked):not(.ho-only) nav.tabs{padding-bottom:196px}
   body:not(.locked):not(.ho-only) header.top{position:static;padding:0;margin:0;border:0;min-height:0;background:none}
   body:not(.locked):not(.ho-only) .wrap{padding-top:22px}
-  body:not(.locked):not(.ho-only) #roundChip{position:fixed;z-index:12;left:30px;bottom:122px;width:204px;max-width:none;margin:0;padding:7px 12px;font-size:13px;white-space:normal;text-align:center;line-height:1.35}
-  body:not(.locked):not(.ho-only) #sync{position:fixed;z-index:12;left:30px;bottom:66px;width:204px;margin:0;font-size:11px;line-height:1.45;text-align:center;color:var(--side-muted)}
-  body:not(.locked):not(.ho-only) #themeBtn,body:not(.locked):not(.ho-only) #meBtn{position:fixed;z-index:12;bottom:26px;width:36px;height:36px;margin:0}
-  body:not(.locked):not(.ho-only) #themeBtn{left:30px;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.25)}
-  body:not(.locked):not(.ho-only) #meBtn{left:198px}
+  body:not(.locked):not(.ho-only) #roundChip{position:fixed;z-index:12;left:30px;bottom:136px;width:204px;max-width:none;margin:0;padding:7px 12px;font-size:13px;white-space:normal;text-align:center;line-height:1.35}
+  body:not(.locked):not(.ho-only) #sync{position:fixed;z-index:12;left:30px;bottom:80px;width:204px;margin:0;font-size:11px;line-height:1.45;text-align:center;color:var(--side-muted)}
+  /* ผู้ใช้สั่ง: ปุ่มบัญชีเป็นหมวด "จัดการบัญชีผู้ใช้" ท้ายเมนู + ปุ่มธีมข้างๆ */
+  body:not(.locked):not(.ho-only) #themeBtn,body:not(.locked):not(.ho-only) #meBtn{position:fixed;z-index:12;bottom:26px;height:44px;margin:0}
+  body:not(.locked):not(.ho-only) #themeBtn{left:194px;width:44px;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.25)}
+  body:not(.locked):not(.ho-only) #meBtn{left:24px;width:162px;border-radius:16px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);
+    color:var(--side-ink);display:flex;align-items:center;gap:10px;padding:0 10px;font-size:14px;font-weight:600;text-align:left;line-height:1.2}
+  body:not(.locked):not(.ho-only) #meBtn .av{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent-2),var(--accent));color:#fff;font-size:13px}
+  body:not(.locked):not(.ho-only) #meBtn .lb{display:block}
+  body:not(.locked):not(.ho-only) #meBtn:hover{background:rgba(255,255,255,.18)}
   /* backdrop-filter would make the fixed logo position itself inside the header */
   body:not(.locked):not(.ho-only) header.top{-webkit-backdrop-filter:none;backdrop-filter:none}
   nav.tabs button{flex:1 1 0;max-height:72px;min-height:48px;flex-direction:row;justify-content:flex-start;gap:14px;padding:0 18px;font-size:15.5px;text-align:left}
@@ -2103,7 +2109,7 @@ function authLost(){
 }
 function renderMe(){
   const b = $('#meBtn'), n = (S.me && (S.me.name || S.me.username)) || '';
-  b.hidden = !S.me; b.textContent = initial(n); b.title = 'บัญชีของฉัน: ' + n;
+  b.hidden = !S.me; b.replaceChildren(h('span', { class: 'av', text: initial(n) }), h('span', { class: 'lb', text: 'จัดการบัญชีผู้ใช้' })); b.title = 'บัญชีของฉัน: ' + n;
   // ผู้ใช้สั่ง 11 ธ.ค.: เห็นเลขเวอร์ชันและเวลาอัปเดตล่าสุด (หน้าเว็บ = ตอน push, เซิร์ฟเวอร์ = ครั้งแรกที่เวอร์ชันนี้ทำงานหลัง Deploy)
   $('#verLine').textContent = `หน้าเว็บ v${PAGE_BUILD} · อัปเดต ${PAGE_AT}` +
     (S.version ? ` · เซิร์ฟเวอร์ v${S.version}${S.versionAt ? ' · อัปเดต ' + fmtTime(S.versionAt) : ''}` : '');
@@ -3227,7 +3233,7 @@ async function loadProducts(){
 // 23 พ.ย.: a phone that keeps the app open (or added to the home screen) went on using an old copy of this page after an update.
 // The page now looks at the published copy every few minutes; a newer build → reload when nobody is in the middle of something,
 // otherwise a bar at the top to tap.
-const PAGE_BUILD = '2026-12-21.5', PAGE_AT = '21 ธ.ค. 17:45';
+const PAGE_BUILD = '2026-12-21.6', PAGE_AT = '21 ธ.ค. 17:50';
 let newBuild = '', newAt = '', buildAsked = false;
 const reloadBuild = () => location.replace(location.pathname + '?v=' + encodeURIComponent(newBuild));
 async function checkPageBuild(){
