@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="theme-color" content="#0a6a8c">
+<meta name="theme-color" content="#F5EDE5">
+<script>try{if(localStorage.getItem('tmws.theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="2nk Stock">
@@ -14,7 +15,7 @@
 <base target="_top">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@600;700&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <style>
 /* Layout: one narrow mobile column, a bottom tab bar (นับ / สรุป / รอบนับ), big touch targets for counting in the aisle */
 :root{
@@ -26,7 +27,7 @@
   --r:10px;
   color-scheme:light;
 }
-@media (prefers-color-scheme: dark){:root{
+@media all{html.dark{
   --bg:#0d151b; --surface:#16212a; --ink:#e3ebef; --muted:#93a4ae; --line:#2a3943;
   --accent:#55b6d9; --accent-ink:#04202b; --accent-soft:#143442;
   --ok:#5fcf95; --ok-soft:#14382a; --warn:#f1b552; --warn-soft:#3a2b10; --bad:#ff8b80; --bad-soft:#3e1916;
@@ -47,7 +48,7 @@ header.top{position:sticky;top:0;z-index:5;background:var(--bg);padding-block:12
 .logo{display:flex;align-items:center;gap:10px;margin:0;min-width:0}
 .logo img{height:28px;width:auto;display:block}
 .logo span{font-size:12px;font-weight:600;letter-spacing:.24em;color:var(--ink);white-space:nowrap}
-@media (prefers-color-scheme: dark){.logo img{filter:brightness(0) invert(.92)}}
+@media all{html.dark .logo img{filter:brightness(0) invert(.92)}}
 .roundchip{margin-left:auto;font-size:12px;padding:3px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent);font-weight:600;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0;font-family:inherit;cursor:pointer}
 .roundchip.none{background:var(--warn-soft);color:var(--warn)}
 h2{font-size:15px;margin:22px 0 8px;font-weight:600}
@@ -199,7 +200,7 @@ body.locked .wrap, body.locked nav.tabs, body.locked #toast:not(.keep){display:n
 .login input[type=search]{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink)}
 a.ghost.big{font-size:15px;padding:11px 14px;text-align:left;display:block}
 .login .ver{position:fixed;bottom:10px;right:14px;color:var(--muted);font-size:11.5px}
-@media (prefers-color-scheme: dark){.login-brand img{filter:brightness(0) invert(.92)}}
+@media all{html.dark .login-brand img{filter:brightness(0) invert(.92)}}
 .avatar{flex:none;width:32px;height:32px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:700;font-size:14px;cursor:pointer;display:grid;place-items:center}
 .modal{position:fixed;inset:0;z-index:60;background:rgb(0 0 0 / .45);display:flex;align-items:center;justify-content:center;padding:16px}
 .modal-card{width:100%;max-width:420px;max-height:calc(100% - 16px);overflow:auto;background:var(--surface);color:var(--ink);border-radius:16px;box-shadow:0 20px 60px rgb(0 0 0 / .25);display:flex;flex-direction:column}
@@ -339,6 +340,116 @@ button.ho-start,#hoClose{width:100%;white-space:normal;line-height:1.35}
 .ho-fgrid .field span{font-size:12px;font-weight:600;color:var(--muted)}
 .ho-filters select,.ho-filters input[type=search]{width:100%;font:inherit;font-size:15px;padding:9px 10px;border:1.5px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--ink)}
 @media (max-width:420px){.ho-kpis{grid-template-columns:repeat(3,1fr)}.ho-kpis .kpi .v{font-size:18px}}
+
+/* ===== 21 ธ.ค. ธีม Glass โทนอุ่น (ผู้ใช้สั่ง) + PC ใช้พื้นที่กว้าง + เมนูซ้ายบน PC — ทับค่าด้านบน ===== */
+:root{
+  --bg:#F5EDE5; --surface:rgba(255,251,247,.86); --ink:#2A1B13; --muted:#7A6152; --line:rgba(90,45,15,.13);
+  --accent:#D45A22; --accent-2:#F08A4B; --accent-ink:#ffffff; --accent-soft:rgba(212,90,34,.12);
+  --ok:#2F7D55; --ok-soft:#E1F1E7; --warn:#9A5B00; --warn-soft:#FBEBD2; --bad:#B3383A; --bad-soft:#F9E0DD;
+  --glass:linear-gradient(160deg,rgba(255,255,255,.62),rgba(255,255,255,.28));
+  --glass-strong:rgba(255,251,247,.9);
+  --glass-edge:rgba(255,255,255,.95);
+  --side-bg:linear-gradient(170deg,rgba(110,70,48,.80),rgba(84,52,35,.76) 55%,rgba(66,40,27,.78));
+  --side-ink:#FFF3EA; --side-muted:rgba(255,238,224,.78); --side-pill:rgba(255,250,245,.88);
+  --shadow:0 0 0 1px rgba(90,45,15,.07),0 2px 6px rgba(90,45,15,.05),0 22px 44px -24px rgba(90,45,15,.30);
+  --glow1:rgba(244,140,70,.58); --glow2:rgba(255,196,140,.70); --glow3:rgba(226,98,60,.34); --glow4:rgba(255,222,186,.70);
+  --f-head:"Anuphan","IBM Plex Sans Thai",system-ui,sans-serif;
+  color-scheme:light;
+}
+html.dark{
+  --bg:#19110C; --surface:rgba(48,33,24,.82); --ink:#F6EAE0; --muted:#C9AE9C; --line:rgba(255,220,190,.13);
+  --accent:#F2955A; --accent-2:#F7B485; --accent-ink:#2A1206; --accent-soft:rgba(242,149,90,.17);
+  --ok:#73D3A0; --ok-soft:rgba(80,190,130,.17); --warn:#F3BC62; --warn-soft:rgba(240,180,80,.17); --bad:#FF8E82; --bad-soft:rgba(255,120,100,.17);
+  --glass:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.02));
+  --glass-strong:rgba(40,27,19,.94);
+  --glass-edge:rgba(255,230,210,.22);
+  --side-bg:linear-gradient(170deg,rgba(255,220,190,.10),rgba(255,220,190,.04));
+  --side-ink:#FFF3EA; --side-muted:rgba(255,238,224,.70); --side-pill:rgba(255,246,238,.90);
+  --shadow:0 0 0 1px rgba(0,0,0,.25),0 22px 44px -24px rgba(0,0,0,.7);
+  --glow1:rgba(242,130,60,.42); --glow2:rgba(200,110,50,.30); --glow3:rgba(226,98,60,.26); --glow4:rgba(120,60,30,.40);
+  color-scheme:dark;
+}
+body{background:var(--bg)}
+body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(40vw 40vw at 8% 12%,var(--glow1),transparent 70%),radial-gradient(45vw 40vw at 92% 8%,var(--glow2),transparent 70%),
+    radial-gradient(40vw 45vw at 85% 88%,var(--glow3),transparent 70%),radial-gradient(50vw 40vw at 15% 95%,var(--glow4),transparent 70%)}
+h1,h2,.modal-head,.login-brand h1{font-family:var(--f-head);font-weight:600}
+.list,.card,.kpi,form#countForm,.empty,.jst-card,.lbar,.login-card{
+  background:var(--glass);-webkit-backdrop-filter:blur(30px) saturate(200%);backdrop-filter:blur(30px) saturate(200%);
+  border:1px solid rgba(255,255,255,.45);border-top-color:var(--glass-edge);border-radius:18px;
+  box-shadow:var(--shadow),inset 0 1px 0 var(--glass-edge),inset 0 0 0 1px rgba(255,255,255,.18)}
+html.dark .list,html.dark .card,html.dark .kpi,html.dark form#countForm,html.dark .empty,html.dark .jst-card,html.dark .lbar,html.dark .login-card{border-color:rgba(255,230,210,.10);border-top-color:var(--glass-edge)}
+.kpi{border-radius:16px}
+.modal-card{background:var(--glass-strong);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border:1px solid var(--glass-edge);border-radius:20px}
+.modal{background:rgba(42,27,19,.38)}
+header.top{background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+button.primary,.iconbtn,button.ghost.solid,.seg button[aria-pressed=true],.chip.on,.avatar,.me-av{background:linear-gradient(135deg,var(--accent-2),var(--accent));border-color:transparent}
+button.primary{border-radius:999px;box-shadow:0 10px 22px -12px var(--accent)}
+button.ghost,a.ghost,.chip,.seg{border-radius:999px}
+.seg button{border-radius:999px}
+.seg{padding:2px;background:var(--surface)}
+.roundchip{background:linear-gradient(135deg,rgba(252,211,170,.9),rgba(243,161,94,.85));color:#4A1F06}
+html.dark .roundchip{background:var(--accent-soft);color:var(--accent)}
+.lbar-track i{background:linear-gradient(90deg,var(--accent-2),var(--accent))}
+.role.admin{background:linear-gradient(135deg,var(--accent-2),var(--accent));color:#fff}
+.role.admin.main{background:linear-gradient(135deg,#E9B949,#B7791F);color:#fff}
+.themebtn{flex:none;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;display:grid;place-items:center;font-size:16px;padding:0}
+.themebtn::before{content:'🌙'}
+html.dark .themebtn::before{content:'☀️'}
+#roundChip + .themebtn{margin-left:0}
+body.v-ho:not(.ho-only) .themebtn{margin-left:auto}
+body.v-ho:not(.ho-only) #meBtn{margin-left:0}
+.sku > button.head:hover{background:var(--accent-soft)}
+/* เมนู: กระจกฝ้าสีคาราเมล ตัวหนังสือครีม แคปซูลสีนวลเลื่อนตามรายการที่เลือก */
+nav.tabs{background:var(--side-bg);-webkit-backdrop-filter:blur(28px) saturate(170%);backdrop-filter:blur(28px) saturate(170%);border-top:1px solid rgba(255,255,255,.18)}
+nav.tabs .in{position:relative;padding:4px}
+nav.tabs button{color:var(--side-muted);position:relative;z-index:1;border-radius:16px}
+nav.tabs button[aria-current=page]{color:var(--ink)}
+html.dark nav.tabs button[aria-current=page]{color:#2A1B13}
+nav.tabs button[aria-current=page] svg{color:var(--accent)}
+html.dark nav.tabs button[aria-current=page] svg{color:#D45A22}
+.navpill{position:absolute;z-index:0;left:0;top:0;width:0;height:0;border-radius:16px;background:var(--side-pill);box-shadow:0 6px 18px -8px rgba(0,0,0,.4);opacity:0}
+.navpill.on{opacity:1}
+/* PC: เมนูเป็นการ์ดลอยด้านซ้าย เนื้อหาใช้ความกว้างจอ (ผู้ใช้สั่ง: เปิดด้วย PC ให้ใช้พื้นที่กว้างกว่านี้) */
+@media (min-width:1000px){
+  body{font-size:16px}
+  .wrap{max-width:none;margin:0;padding:0 40px 40px 280px}
+  .wrap > *{max-width:1500px}
+  body.ho-only .wrap,body.locked .wrap{padding-left:40px}
+  nav.tabs{left:14px;top:14px;bottom:14px;right:auto;width:236px;border-radius:24px;border:1px solid rgba(255,255,255,.22);padding:14px 10px;display:block;overflow-y:auto;box-shadow:0 30px 60px -30px rgba(60,30,10,.55)}
+  nav.tabs .in{display:flex;flex-direction:column;justify-content:space-evenly;height:100%;min-height:330px;max-width:none}
+  nav.tabs button{flex:1 1 0;max-height:72px;min-height:48px;flex-direction:row;justify-content:flex-start;gap:14px;padding:0 18px;font-size:15.5px;text-align:left}
+  nav.tabs button svg{width:22px;height:22px;flex:none}
+  #toast{bottom:28px;left:calc(50% + 125px)}
+  .modal-card.wide{max-width:960px}
+  form#countForm{max-width:880px}
+  .kpi .v{font-size:26px}
+  .kpi .l{font-size:13.5px}
+  table{font-size:14.5px}
+  th,td{padding:8px 12px}
+  .sku > button.head{padding:14px 18px}
+  .sku .detail{padding:0 18px 14px}
+  .item .qty{font-size:20px}
+}
+/* ===== โมชัน (สเปกมาตรฐานของผู้ใช้) — เฉพาะเมื่อเครื่องไม่ได้ตั้งลดการเคลื่อนไหว ===== */
+@media (prefers-reduced-motion:no-preference){
+  body::before{animation:mo-bg 1.4s ease-out both}
+  @keyframes mo-bg{from{opacity:0}}
+  .mo-rv{animation:mo-rv 1.15s cubic-bezier(.16,1,.3,1) both;animation-delay:var(--mo-d,0ms)}
+  @keyframes mo-rv{from{opacity:0;transform:translateY(22px);filter:blur(10px)}}
+  .navpill{transition:transform .45s cubic-bezier(.16,1,.3,1),width .45s cubic-bezier(.16,1,.3,1),height .45s cubic-bezier(.16,1,.3,1),opacity .3s}
+  nav.tabs button,button.ghost,a.ghost,.chip,.seg button,.roundchip,.themebtn,.avatar,.kpi[data-act]{transition:transform .38s cubic-bezier(.16,1,.3,1),box-shadow .38s,background-color .38s,color .38s}
+  nav.tabs button:active,button.ghost:active,a.ghost:active,.chip:active,.seg button:active,.roundchip:active,.themebtn:active,.avatar:active{transform:scale(.97)}
+  form#countForm button:active,.modal-foot button:active{transform:none}
+  @media (hover:hover) and (pointer:fine){
+    button.ghost:hover,a.ghost:hover,.chip:hover,.roundchip:hover,.themebtn:hover{box-shadow:0 4px 14px -6px rgba(90,45,15,.35)}
+    .kpi[data-act]:hover{transform:translateY(-3px) scale(1.03);box-shadow:var(--shadow),0 18px 30px -18px rgba(90,45,15,.45);position:relative;z-index:2}
+    .sku > button.head{transition:background-color .35s}
+  }
+  #toast:not([hidden]){animation:mo-toast .75s cubic-bezier(.16,1,.3,1)}
+  @keyframes mo-toast{from{transform:translate(-50%,24px);opacity:0;filter:blur(8px)}}
+  html.mo-theme,html.mo-theme body,html.mo-theme .list,html.mo-theme .card,html.mo-theme .kpi,html.mo-theme header.top,html.mo-theme nav.tabs,html.mo-theme input{transition:background-color .4s,color .4s,border-color .4s}
+}
 </style>
 </head>
 <body>
@@ -346,6 +457,7 @@ button.ho-start,#hoClose{width:100%;white-space:normal;line-height:1.35}
   <header class="top">
     <h1 class="logo"><img alt="2NK" width="59" height="28" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALAAAABUCAYAAAAiYr3KAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAABG0SURBVHhe7V1rkGVXVe5JoqCOCgntZLrPWWvte28YbGeSTN+z9z49GWgRgzwCPsoxpAQToYhEg4pIoVAylqYg/hCsqBUBDY8fQHgUFUQSSKmhKAhJlZFHIuQxMxiIeY5JZDKTTDIz1tr73J5z9u2+fc85+zy6+35V34/puXetvff9zj5rv9aemppgggnyA3Hx2dPTi5u3bDn7J9J0PzfBBI1h27ZdP4kozwSIz0NU7wCS1yDqjwLJjyOpryKqWxHl1xPewgSSn0WUH0WUHwFSewHkSxAXz2Rbrv2VsLi4eJr1O781L8Nw1wzAC7e6NtuFPacKobdwWVdjcFY8y3T/3un0f9q16hthuHMGIOoww3C+G/Ysu92dvTT5b4PPASiRpf07ov7ZOso81en0AVFeRqTegyTvQFKHkOQzJOITorMrxYUVePIz/B0kdRxJs407iOJ3Iapf6ff7P+L6TaPTWdgOqB4kwd9j/7n4BIn4CUT5TtduW3BWEM8iqX2mnKRyU3QWnghRXeXa9YlZjF5OIr4fSR1GkoeB5JFR5M+sTP00kb4Xsf8C148XEEXbqBNfDCT/jUjfZ4TYtQIkoQ2RVEHa77OtTvc8+zehv4so/wpRxW5ZGETqHED1pOic9J+P/ODoo4j6513bbUB3JgqR1MPczsNlX52d7q4TIaoPunZ9AaB/Hgn9aNHypck2kNRTiNHLXT+lEATxj2FHvyJE+Skk9aDpMU2BTa9ZIbli3Jubih1D1J8MQxnxa3VQNiH02YDqh9wAw98fj4n9ezisyNa8efRmVYCk/qdoW3PdAOU/uHZ9IAjmdxDp7yftV4rm9xP6GED/Da6fwuCBFgp9GQn91UFYULQhy5IryL0ykLqf46VBGX0ImMl1A4qu7/Ve9qxsKzSLtgqYX/Ek4gM+xMsdFbc/ovwT108hzE3PbQaIfg9QfXcQrw47rZ9WpPJxIeTzB2XlEAJRHSorYCbXMyT59mxrNIs2ChhRE5H6Lz+6sGEOkPpr108RnIqoLgJStzXZ267ERMAHOx191qDAPgVsbcRHvcdgJdA2AZ/ZO3caUN1iesxl/OUlj58Q1QempqY2ub5yASCeR6FvMIMxL0+Wf1YtYCbXHUgd2NJZ+JlsCzWDNgkYcfE5gOoGPz3vIGxTn3H95IIZoJlRvj7k66mqinUImGl7BXldr9drPB5ukYA3IaoP+tJI8hDcmGfOfwhBIF/Eiww2XPAngKpYl4CZJh5G+efZFqsfbREwx6hWvOXbORHv7enBeC7w0i5R9Ack9GFfr4M6WKeA2R4JfSSk+ZdmW69etEHAKPRbfXVyJIzeHuoE0XbXz9hAVFfxlJSPAtXJOgXMTBr7gSCIe9kWrA9NCxhAXe5LvLzYhKR/GJB8kesnF3i+zVcsUyfrFjDTDDRQ3ZBtwfrQpICB5BtJ6GfQQ9uayQERHwIxf4HrJzc4cAaSB+wTMezMD7nS2aXCsvFTEwJmGhFAdEW2FetBUwIGIS/g1c+iftNMxHscRPRa109hIKrX+41/7Vo201baCgpQPsA/gFlBI3U0vTyct3GaEvDgAQxF9KpsK1aPJgTMcT+SfriozzRt25kB8R+5fkqBd3kBym+VE/FAjEuj01sR1ScA5G8GIt4RBNF23rHW7UYhE3HhBfx3XixBs69C32s3Ao0nvqYEzDQ/ptD7eHtitiWrRd0C5u2MJNSBJP4vSdupAcq/cf14AQutqIBTPeg+FPqdROqlU1OLp7k+RsHsAaX4CiRltmC6Plw2KWBmMvH+tV5P/VS2JtWhTgFzZ0Okv11UEy7NEjGqT/CebdeXF9hFDF4WHL/AVrj6hBD6i4j6krm5uR917eYFCPVKpPiB1X6kpgXMtJtO1F9ma1Ad6hLwzIw8A0h/jUXn2ijCZH/D9XwSx/XlFYj615LpjaFCpDmIWxHlV4jkLy3m7G1XA2L/FUj6yVFCbIOAk7DpGQ6DsjWoBnUIeHp6bjMKdZMY7MEuSfOmEuqms+s5NrZ4GpC8eeVeeGmr2/dB9C+v7HVgV3uuHrUPox0C5v0SRkwPbMFzKFsD/6hawFu39n8cSX3O17SqmTMm/R8Au5/r+qoModDn81EOtxfmRmOGKN8/MxOF7vd8gyheHDV4aIuAmckDfyMLIFsLv6hYwKcgqg/7ChuSNtnHZ+JcR5UDUH4x3QsnMwt3IurXuJ+tCt1u3EOUK8bCbRIw026wl+/N1sIvqhQwkXxvUbsuEzsHEfvNHM2aRfVipPjJpVhXxNfxaV/3c1WCezNAdetKvXDbBMwrVCSq3T9clYAB+pcPBuTud/KSbZCIj4UUXej6qRWI6tpkqmivj9mFvDDH41HetdKP1ToBL4VZ+iBitDNbGz+oQsDcSyKpp4vazDA5jAkQXZr20Qhm+YSvUHvcv9cF6Oo+zwm7sfiAbRQw0z708uYqHvpqBBy93r7lyrWZ6XnNtlP1h2n7GxZA+lIaMRpuq4CZZhM8yb/L1qg8fAiYB+FpmwDRa629Mm2WHIPH6C/Stjc0AOXXV57Oa7eA2b8RSygvztaqHHwImE9SpG0CqdcVtXfSrgk1/z5td0MDUb4MhX56lBDbLGBmEg/flz41XRZtFHASMv1LqeNA6w1I8iujel9mlQIu84OmmfRM/9nr9bzsl2ibgJPf6FtCbN+StrmhEVL/d1YTL7MKAZvvofoSkvz0OGUYh2bgRNLL69WHgH3FwPZh0Hfypp+0vQ0Nzg5JQt8/zg9UiYB5LpTkxzkDJHpKk2QGOBxOUPl42IeA3VmIIgJmOyTi/Zw5Mm1rQ8PshiP5r+Ouw1clYI7n2BbH4ZwFsqitjF0rkMfLzg+3QcDJZx8GmJ9P29nwAJJ/lqfHq1rAjBDVW/KUaRRtr6Vv5gd1qdI50bSAbbvqxxDnX5y2seHBuX9JjN4+6bIOAXNyP/73uG+F1ch2QowKpzdtXsAxf/97e/dOnZK2saEBEP0iJ7LOe6i0DgEzeHM3Ck5smK98y9Meu0LsF9o/7EPAZQdxorNwDEi+L21jwwI68Xn8Slppw84o1iVgRhj2z6fkVLX7nbwcxMMAuu/6WQ0+BFymB7Y0nzsGoH4hbWfDodOJtiOpu4vGmHUKmAGk3la0rC6To0i35D1iU4mAC8wD23aQ+9qYBLwWAKg5Iv2dMoKoW8AMvojGVzxsNo5jxKlEx0YVAg5J/VYRe/a0hbo6bWtDIAzlz/FdF2XEy2SRAslHfSa4Xk3AfBKFJ+/Lln1AYwflZa6fldAmAdv5bTNv/htpe+saJmxIMr0PN0g+GgGjeqzXO3lkpWoBM4Kgr5Dix4r96I4/G3s+Aj015/pZDlUIuEgIcdIe58dQ39u6tf+8tM11CZtnQH3H1ys42WdwdfqSlzoEzACI3pYcsxqykZdJPHz7OCKoRMC5B3GuTbN19NNpm+sO5oIYVDf66HmZJoMPqet7p2eTitQlYD4ACSQ/5u9hHJ7eWg4+BOz6KStgps111v/1tN11gzP41k7Sn/f3Y9uj2nwbpOurRgHb+WGUdxeZAlyOfDw/RPkm108aPgSc3EGxBB8CTubIH6vsQsKmwGmXgNQX/B3VNq/tu1fK0VungBlhqHejt/0SbEM/xZcFun4G8CTg7HZKDwJO2f5cOqRb0zjjjG3c8/6zv56Xezq9f2bEBvG6BcwAkm9OyjZkLy/ZDpG+FfGc57h+GF4ETPIf0zZ9CdjaN0vl6+FM3IlNRPKzS1fElqT5YYX6wWrb98pedFhEwJzZMwT5GX91NZmPeFA0dNVU2wWcvEUeDzolrgxoA/hmetHx9YOaXVz38fSV68dFEwJmBEF8Op+88BUPm9kCMXzNahUCRox+28ep5AGTWZUvV5l2rEqcAig/4rU3Iv0QQLTLdbQcmhIwQ4hI8uXURcWVKYc5T6eOcHqttA8fAgaS/5S2yfdNA/op94BJPPyOtJ+1gE1E6hqfAzYifU/QWRj7ddSkgBm+42FA+c1eb/f0wH4VAmYAyDdz3d3PF+VgQNoxl7GvEaDw2fOasOHuvCd6mxYwg0h9yMfANanD8fSsRFUCton9OB9e+XIPaNoS1G1BMHe666x1QFTv99rzCnWgyJxiGwQcBPFsmV12S2WxS+VPIcqFge0KBTxFtICAasVkikXIvyVQ9B7XV6sApN9X9scaMAkb9ndXmOddDW0QMIPPvtl9zsXFULeAGZyo21cIxOQ6kIiPNHEhzliwV476qfBgkWJmJl/YkEZbBMwAiP64zCu5KgG7sxAuQlQfKFNul4nPu+bm8u19rhycCzcR3VCh8zKJefcj7hw5z7sa2iRgBvd2RcXQlIA5mzqYTVd+3qpME0qg+vByc9tNYBOBTMKGYkLJVo5Fow4QRdtcR3nhQ8BI8vOu3aKYm5vbDEJ+o4gYmhIwI+zo3Uj6aNF2HKY9C9hkttMlAMl3d7hX8VA5O2DT98x2zl06VVEGbRMwgwVIQh/KK7omBcxAjK4s+vZYjslD/IPCt9L7AJD8fTvJXkwg2QqxeOP9AOeOtZl7HLRRwAzOypN3nrVpAfd6vWfxPXhF3h4r0YYS0bWur1pgJruFPl608bIVMeHHfxeZKhuFtgqYwfuH88yTNy1gBq/SmRXBgv6Wow0Z5RtdX5WCe14k/UxRYbgVIKH3zc76CRvSaLWAYcdzUaiROY8zZalIwKOm0ZYDonzTuGUeh8k9hI/UdnsRL4/anreYKLKFNzHvvtV2lRWFDwH7nIVwIURfjdujJQI+mt4H0oSAp/aa67e83R3HtKGE/FLe64hzg0eNJPSxog2WLTQ/xfE3O54GbMuhif3AeUGkLxWd+PhqMzitEbB5e8xvRVL3Jpc6eqG9tV69xfXlDZzyiYQ6WLSx0jTiFfobM91qL0j0JOAvuHZ9g/MFr9ajtUnAjMCs0pnX/5DdIrR14BMoFWS5BJAvIRE/7CP24QN/iOqmOm51XysC3vr8/vN4p9mo9m2bgBkAqz94eWjLo/6dkyi6vgrD9rz64KjGHZdGSGYgEv0pkfplouhCf9QXIspfTd/NsFYEzOAlc77NciUxtlHA3AkhqW/70MaAfMIcQF3h+ioEIUzY8KivkwUDcoPzk+uTdkpKHkdcWJqKW0sCZoBQb7BiGC5vGwXMMANR0keKtrFLtkNCHxn30MKK4FjEV9hQB20Dyv+tIDdabQJm8H1y/EAOlaUyAatrsiXID4DoXcuVuSgTzd1eKszkM10+C1U114uAOWM7kLrFbfs2C9hsgCfpLVEN09QfoytdR2MDSd1ZtGGa4HoRMINoXiOp/0u3fyLgChYyvAh4KgjmdyBxWxcryxBtKHEiDPX5rq+xgCTv8FaYGpgIOJNete0LGaPAA1I7527LXp2Ay8XAaaDge5Z9Tq2ZbJ13Fco7vFYFPLtOBMxAlH9r71leGwJmAKpr3fCnDG0okU1AOBbWpoDVI0H35PEjK2C5hgW8+GxAdRMLba0I2OSIM+Gnp3jYHkN6Ogxz5h2eCLh5ATN4WpDvYTNiWwMCZoQUvdqUqWC7u7SbqvT+cVLOLmEi4Gp3o+VBgP2Lkh7t2FoQMANQXel/VkJ9cs+eqfGSBU4E3B4BMxDVVZzC3/80WjUCNtOBoG7zJ2IOJcysyetcX8tiIuB2hBADmGVbUF/mK2+X/tZiATOE2Hk2Cf1o0fZ3mdTz4FjJAicCbpeAGSZJCmoa/LvtAmYQybd7n5UQ6jrXzxDWg4B5IQNQHbb14P/PR7LHv2/Itkx70J2JQkD14MlskvnIYgCKPuTa9Yk9U3tO5esfTop4uBx5yVmf+MFwfWXAT3a390Lz4bXAbm+3aaAZ2rV0HF+IeAeiOsz7VlngeWl2RjWwEjcuej0VIKqHBtNseckboKrugRmc3wNJ3Ve0nC6TN8eRIBiR6BFRXoJCvxVRrg2aska/i7i4lM18enpuM1H0ak6RNLz9cnVysmdEFWdbpj0w88QgLwBhynnR+NSvYfKACFGe69qtAuZAKMmLB74HHLQ1YpT5u/v/adrPykv4Dev6mWCCCSaYYIIJJsiB/weS5VbGmTMA8wAAAABJRU5ErkJggg=="><span class="lg-main">STOCK COUNT</span><span class="lg-ho">ส่งมอบสินค้า</span></h1>
     <button class="roundchip none" id="roundChip" type="button">กำลังโหลด…</button>
+    <button class="themebtn" id="themeBtn" type="button" aria-label="สลับธีมสว่าง/มืด" title="สลับธีมสว่าง/มืด"></button>
     <button class="avatar" id="meBtn" type="button" aria-label="บัญชีของฉัน" hidden>?</button>
   </header>
   <div id="notice"></div>
@@ -539,7 +651,7 @@ button.ho-start,#hoClose{width:100%;white-space:normal;line-height:1.35}
   </div>
 </div>
 
-<nav class="tabs" aria-label="เมนู"><div class="in">
+<nav class="tabs" aria-label="เมนู"><div class="in"><span class="navpill" aria-hidden="true"></span>
   <button type="button" data-v="ho"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6h13v10H1zM14 10h4l4 3v3h-8"/><circle cx="5.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg>ส่งมอบ</button>
   <button type="button" data-v="count" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6v12M8 6v12M12 6v12M16 6v12M20 6v12"/></svg>นับ</button>
   <button type="button" data-v="sum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h16M4 10h16M4 15h10M4 20h7"/></svg>สรุปยอด</button>
@@ -755,10 +867,70 @@ function setView(v){
   document.title = v === 'ho' ? '2NK ส่งมอบสินค้า' : '2nk Stock count';
   for (const id of ['count','ho','sum','jst','exp','rounds']) $('#v-' + id).hidden = id !== v;
   document.querySelectorAll('nav.tabs button').forEach(b => { if (b.dataset.v === v) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
+  if (v !== was) MO.arm();
   render();
+  navPill();
+  MO.kick();
   window.scrollTo(0, 0);
 }
 document.querySelectorAll('nav.tabs button').forEach(b => b.addEventListener('click', () => setView(b.dataset.v)));
+
+// ---------- 21 ธ.ค.: ธีมสว่าง/มืด + แคปซูลเมนูที่เลื่อนตาม + โมชัน (ผู้ใช้สั่ง) ----------
+function navPill(){
+  const pill = $('.navpill'), b = $('nav.tabs button[aria-current=page]');
+  if (!pill || !b || !b.offsetWidth) { if (pill) pill.classList.remove('on'); return; }
+  pill.style.width = b.offsetWidth + 'px'; pill.style.height = b.offsetHeight + 'px';
+  pill.style.transform = `translate(${b.offsetLeft}px,${b.offsetTop}px)`;
+  pill.classList.add('on');
+}
+addEventListener('resize', navPill);
+function paintThemeBtn(){
+  const dark = document.documentElement.classList.contains('dark');
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#19110C' : '#F5EDE5';
+}
+$('#themeBtn').addEventListener('click', () => {
+  const r = document.documentElement, dark = !r.classList.contains('dark');
+  r.classList.add('mo-theme'); r.classList.toggle('dark', dark);
+  try { localStorage.setItem('tmws.theme', dark ? 'dark' : 'light'); } catch (e) {}
+  paintThemeBtn(); setTimeout(() => r.classList.remove('mo-theme'), 600);
+});
+paintThemeBtn();
+// reveal + count-up: only when data first arrives or the user changes tab / filter (MO.arm), never on saves or the 8-second polls
+const MO = (() => {
+  const off = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let armedAt = 0, t = 0;
+  const SEL = '.kpi, .list > .sku, .list > .item, .list > .jst-row, .list > button.item, .card, .empty, .jst-card, form#countForm, .ho-kpis5 > *, .notice';
+  function countUp(el){
+    const end = el.textContent;
+    if (!/[1-9]/.test(end)) return;
+    const parts = end.split(/(\d[\d,]*(?:\.\d+)?)/);
+    const t0 = performance.now() + 250, dur = 1600;
+    const fmt = (str, k) => { const dec = (str.split('.')[1] || '').length, n = parseFloat(str.replace(/,/g, '')) * k;
+      return str.includes(',') || n >= 1000 ? n.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) : n.toFixed(dec); };
+    const step = now => {
+      if (el.textContent !== el.dataset.moLast && el.dataset.moLast) return; // the page re-drew this number meanwhile
+      const k = Math.min(1, Math.max(0, (now - t0) / dur)), e = 1 - Math.pow(1 - k, 4);
+      el.textContent = el.dataset.moLast = k >= 1 ? end : parts.map((x, i) => i % 2 ? fmt(x, e) : x).join('');
+      if (k < 1) requestAnimationFrame(step); else delete el.dataset.moLast;
+    };
+    requestAnimationFrame(step);
+    setTimeout(() => { if (el.dataset.moLast !== undefined) { el.textContent = end; delete el.dataset.moLast; } }, 250 + dur + 150); // rAF paused (app in background)
+  }
+  function play(){
+    const sec = document.querySelector('.wrap > section:not([hidden])');
+    if (!sec) return;
+    if (sec.querySelector('.lbar') || !S.ready) return; // still loading — wait for the real content
+    armedAt = 0;
+    const els = [...sec.querySelectorAll(SEL)].filter(el => el.offsetParent).slice(0, 48);
+    els.forEach((el, i) => { el.style.setProperty('--mo-d', Math.min(i, 12) * 90 + 'ms'); el.classList.add('mo-rv'); });
+    setTimeout(() => els.forEach(el => { el.classList.remove('mo-rv'); el.style.removeProperty('--mo-d'); }), 3200);
+    sec.querySelectorAll('.kpi .v, .ho-kpis5 .v').forEach(countUp);
+  }
+  const kick = () => { if (off || !armedAt || Date.now() - armedAt > 15e3) return; clearTimeout(t); t = setTimeout(play, 40); };
+  if (!off) new MutationObserver(kick).observe(document.querySelector('.wrap'), { childList: true, subtree: true });
+  return { arm(){ armedAt = Date.now(); }, kick };
+})();
+MO.arm();
 $('#roundChip').addEventListener('click', () => setView('rounds'));
 
 function render(){
@@ -1361,15 +1533,47 @@ function renderSummary(){
           h('div', { class: 't2', text: `${g.n} ครั้ง` + (g.locs.size ? ' · ' + [...g.locs].join(', ') : '') + (g.sku ? '' : ' · ยังไม่มี SKU ในฐานข้อมูล') })),
         h('div', { style: 'text-align:right' }, h('div', { class: 'qty', text: num(g.total) }), jqLine(g))),
       isOpen ? h('div', { class: 'detail' }, h('div', { class: 'tbl' }, h('table', {},
-        h('thead', {}, h('tr', {}, ['ตำแหน่ง', 'EXP', 'ล็อต', 'จำนวน', 'คนนับ', 'เวลา', 'JST ตอนนับ'].map(t => h('th', { text: t })))),
+        h('thead', {}, h('tr', {}, ['ตำแหน่ง', 'EXP', 'ล็อต', 'จำนวน', 'คนนับ', 'เวลา', 'JST ตอนนับ', ...(isAdmin() ? [''] : [])].map(t => h('th', { text: t })))),
         h('tbody', {}, g.entries.slice().sort((a, b) => a.at - b.at).map(c => h('tr', { class: c.void ? 'void' : '' },
           h('td', { class: 'mono', text: c.loc || '–' }), h('td', { text: fmtExp(c.exp) }), h('td', { class: 'mono', text: c.lot || '–' }),
-          h('td', { class: 'n', text: num(c.qty) }), h('td', { text: c.by || '–' }), h('td', { text: fmtTime(c.at) + (c.void ? ' (ยกเลิก)' : '') }),
+          h('td', { class: 'n', title: c.edited || '', text: num(c.qty) + (c.edited ? ' ✎' : '') }), h('td', { text: c.by || '–' }), h('td', { text: fmtTime(c.at) + (c.void ? ' (ยกเลิก)' : '') }),
           // JST "สินค้าคงคลัง" saved with this count (and when it was read, if not at the same moment)
           h('td', { class: 'n', text: typeof c.jq === 'number' ? num(c.jq) + (c.jqAt && Math.abs(c.jqAt - c.at) > 10 * 60e3 ? ' (ดึง ' + fmtTime(c.jqAt) + ')' : '')
-            : c.jq === null ? 'ไม่พบใน JST' : 'ไม่ได้เก็บ' }))))))) : null));
+            : c.jq === null ? 'ไม่พบใน JST' : 'ไม่ได้เก็บ' }),
+          isAdmin() ? h('td', {}, c.void ? null : h('button', { type: 'button', class: 'ghost', text: '✏️ แก้ไข', onclick: () => openCountEdit(c) })) : null)))))) : null));
   }
   box.append(wrap);
+}
+// 21 ธ.ค. (ผู้ใช้สั่ง): ผู้ดูแลระบบแก้รายการนับที่คีย์ผิด (จำนวน / EXP / ตำแหน่ง / ล็อต) — เซิร์ฟเวอร์เก็บประวัติการแก้ไขในชีต Counts
+const isAdmin = () => !!(S.me && S.me.role === 'admin');
+function openCountEdit(c){
+  const md = openModal(`<div class="modal-head">✏️ แก้ไขรายการนับ</div><div class="modal-body">
+    <div class="muted" style="font-size:13px">${esc(c.name || c.sku)} · นับโดย ${esc(c.by || '–')} เมื่อ ${esc(fmtTime(c.at))}</div>
+    <div class="grid2 keep">
+      <div class="field"><label for="ceQty">จำนวน *</label><input id="ceQty" type="text" class="mono" inputmode="numeric" value="${esc(c.qty)}"></div>
+      <div class="field"><label for="ceExp">วันหมดอายุ (DD/MM/YYYY)</label><input id="ceExp" type="text" class="mono" inputmode="numeric" maxlength="10" placeholder="ว่าง = ไม่มี EXP" value="${esc(c.exp && c.exp.split('-').length === 3 ? fmtExp(c.exp) : '')}"></div>
+      <div class="field"><label for="ceLoc">ตำแหน่ง</label><input id="ceLoc" type="text" class="mono" autocapitalize="characters" value="${esc(c.loc || '')}"></div>
+      <div class="field"><label for="ceLot">ล็อต</label><input id="ceLot" type="text" class="mono" autocapitalize="characters" value="${esc(c.lot || '')}"></div>
+    </div>
+    ${c.edited ? `<div class="muted" style="font-size:12.5px;white-space:pre-wrap">ประวัติการแก้ไข:\n${esc(c.edited)}</div>` : ''}
+  </div><div class="modal-foot"><span style="flex:1"></span><button class="ghost" data-x>ยกเลิก</button><button class="ghost solid" data-ok>บันทึก</button></div>`, false, { sticky: true });
+  const ex = $('#ceExp', md.el);
+  ex.addEventListener('input', () => { ex.value = expMask(ex.value); });
+  $('[data-x]', md.el).onclick = md.close;
+  $('[data-ok]', md.el).onclick = async () => {
+    const qty = Number($('#ceQty', md.el).value.replace(/[,\s]/g, '')), pe = parseExp(ex.value);
+    if (!Number.isInteger(qty) || qty <= 0) return toast('จำนวนต้องเป็นตัวเลขมากกว่า 0');
+    if (!pe.ok) return toast('วันหมดอายุไม่ถูกต้อง ใส่ DD/MM/YYYY หรือเว้นว่าง');
+    const btn = $('[data-ok]', md.el); btn.disabled = true; btn.textContent = 'กำลังบันทึก…';
+    try {
+      const r = await run('editCount', S.pin, c.id, { qty, exp: pe.v, loc: $('#ceLoc', md.el).value.trim(), lot: $('#ceLot', md.el).value.trim() });
+      Object.assign(c, r);
+      md.close(); renderSummary(); toast('แก้ไขแล้ว');
+    } catch (e) {
+      btn.disabled = false; btn.textContent = 'บันทึก';
+      toast(/unknown function|not a function/i.test(e.message || '') ? 'เซิร์ฟเวอร์ยังไม่รองรับการแก้ไข — ต้องอัปเดต Code.gs ก่อน' : errMsg(e));
+    }
+  };
 }
 // JST "สินค้าคงคลัง" (same number as the count page) beside each counted total; fetched in one call, kept 2 min
 const JQ = { qty: new Map(), at: new Map(), busy: false, off: false, err: '' };
@@ -1402,7 +1606,7 @@ async function loadJq(skus){
 const kpi = (v, l, alert) => h('div', { class: 'kpi' + (alert ? ' alert' : '') }, h('div', { class: 'v', text: v }), h('div', { class: 'l', text: l }));
 $('#q').addEventListener('input', e => { S.q = e.target.value; renderSummary(); });
 document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
-  S.filter = b.dataset.f; document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderSummary();
+  S.filter = b.dataset.f; document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); MO.arm(); renderSummary(); MO.kick();
 }));
 
 // Excel export: the server builds the .xlsx; we try a direct download and always show a Drive link as backup
@@ -1690,7 +1894,7 @@ function verAtLeast(v, min){
   for (let i = 0; i < b.length; i++) { if ((a[i] || 0) !== b[i]) return (a[i] || 0) > b[i]; }
   return true;
 }
-const roleBadge = r => `<span class="role ${ROLE_NAME[r] ? r : 'user'}">${ROLE_NAME[r] || ROLE_NAME.user}</span>`;
+const roleBadge = (r, main) => main && r === 'admin' ? '<span class="role admin main">ผู้ดูแลระบบหลัก</span>' : `<span class="role ${ROLE_NAME[r] ? r : 'user'}">${ROLE_NAME[r] || ROLE_NAME.user}</span>`;
 // ผู้ส่งมอบสินค้า: sees and uses only the handover tab (the server refuses everything else too)
 const hoOnly = () => !!(S.me && S.me.role === 'handover');
 const LOGO = () => ($('.logo img') || {}).src || '';
@@ -1890,7 +2094,7 @@ function openUserMenu(){
   const me = S.me || {};
   const md = openModal(`<div class="modal-head">บัญชีของฉัน</div><div class="modal-body">
     <div class="me-card"><div class="me-av">${esc(initial(me.name || me.username))}</div>
-      <div><b>${esc(me.name)}</b><div class="muted" style="font-size:13px">@${esc(me.username)} • ${roleBadge(me.role)}</div></div></div>
+      <div><b>${esc(me.name)}</b><div class="muted" style="font-size:13px">@${esc(me.username)} • ${roleBadge(me.role, me.main)}</div></div></div>
     <div style="display:grid;gap:8px">
       ${me.role === 'admin' ? '<button class="ghost big" data-users>👥 จัดการผู้ใช้งาน</button>' : ''}
       <button class="ghost big" data-pw>🔑 เปลี่ยนรหัสผ่าน</button>
@@ -1924,12 +2128,12 @@ async function openUsersAdmin(){
   let users;
   try { users = await run('listUsers', S.pin); } catch (e) { toast(errMsg(e)); return; }
   const md = openModal(`<div class="modal-head">👥 ผู้ใช้งานระบบ</div><div class="modal-body">
-    <div class="muted" style="font-size:13px">เฉพาะผู้ที่มีบัญชีเท่านั้นที่เข้าใช้ Stock Count ได้ • ผู้ดูแลระบบจัดการผู้ใช้ได้ ผู้ใช้งานทั่วไปนับสต๊อกและดูข้อมูลได้ทุกอย่าง</div>
+    <div class="muted" style="font-size:13px">เฉพาะผู้ที่มีบัญชีเท่านั้นที่เข้าใช้ Stock Count ได้ • ผู้ดูแลระบบจัดการผู้ใช้และแก้ไขรายการนับได้ ผู้ใช้งานทั่วไปนับสต๊อกและดูข้อมูลได้ทุกอย่าง • ผู้ดูแลระบบหลัก (สร้างจากเมนูในชีต) แก้ไข/ลบได้เฉพาะผู้ดูแลระบบหลักด้วยกัน</div>
     <div class="muted" style="font-size:13px">พนักงานสมัครเองได้จากหน้าเข้าสู่ระบบ (เลือกชื่อจากรายชื่อพนักงานที่คัดลอกจาก 2NK เวรวันเสาร์) · บัญชีของ Stock Count แยกจากแอปเวร</div>
     <div class="tbl"><table class="utable"><tr><th class="nm">ชื่อผู้ใช้งาน</th><th>ชื่อผู้ใช้ (login)</th><th>สิทธิ์</th><th>เข้าใช้ล่าสุด</th><th></th></tr>
       ${users.map(u => `<tr><td class="nm"><b>${esc(u.name)}</b>${u.created_by && /^สมัครเอง/.test(u.created_by) ? ` <span class="role user">${/ส่งมอบ/.test(u.created_by) ? 'สมัครเอง · ส่งมอบ' : 'สมัครเอง'}</span>` : ''}${u.active ? '' : ' <span class="off">ปิดใช้งาน</span>'}<span class="sub">${u.full_name ? esc(u.full_name) + (u.phone ? ' · ' + esc(u.phone) : '') + '<br>' : ''}@${esc(u.username)} · ${u.last_login ? 'เข้าใช้ ' + esc(fmtTime(u.last_login)) : 'ยังไม่เคยเข้าใช้'}</span></td><td>${esc(u.username)}</td>
-        <td>${roleBadge(u.role)}</td><td class="muted">${u.last_login ? esc(fmtTime(u.last_login)) : 'ยังไม่เคย'}</td>
-        <td><button class="ghost" data-edit="${esc(u.username)}">แก้ไข</button></td></tr>`).join('')}
+        <td>${roleBadge(u.role, u.main)}</td><td class="muted">${u.last_login ? esc(fmtTime(u.last_login)) : 'ยังไม่เคย'}</td>
+        <td>${u.main && !(S.me && S.me.main) ? '<span class="muted" title="แก้ไข/ลบได้เฉพาะผู้ดูแลระบบหลัก">🔒</span>' : `<button class="ghost" data-edit="${esc(u.username)}">แก้ไข</button>`}</td></tr>`).join('')}
     </table></div>
   </div><div class="modal-foot"><button class="ghost solid" data-add>＋ เพิ่มผู้ใช้</button><span style="flex:1"></span><button class="ghost" data-x>ปิด</button></div>`, true);
   $('[data-x]', md.el).onclick = md.close;
@@ -3004,7 +3208,7 @@ async function loadProducts(){
 // 23 พ.ย.: a phone that keeps the app open (or added to the home screen) went on using an old copy of this page after an update.
 // The page now looks at the published copy every few minutes; a newer build → reload when nobody is in the middle of something,
 // otherwise a bar at the top to tap.
-const PAGE_BUILD = '2026-12-14.1', PAGE_AT = '14 ธ.ค. 16:25';
+const PAGE_BUILD = '2026-12-21.1', PAGE_AT = '21 ธ.ค. 17:25';
 let newBuild = '', newAt = '', buildAsked = false;
 const reloadBuild = () => location.replace(location.pathname + '?v=' + encodeURIComponent(newBuild));
 async function checkPageBuild(){
@@ -3113,6 +3317,7 @@ async function startApp(init, snapAt){
   applyInit(init);
   const lg = $('#login'); if (lg) lg.remove();
   document.body.classList.remove('locked');
+  MO.arm(); requestAnimationFrame(navPill);
   if (snapAt) {
     if (init.rounds) applyCounts(init);
     S.ready = true; S.syncedAt = S.snapAt = snapAt; S.stale = true;
