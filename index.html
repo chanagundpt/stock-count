@@ -1531,7 +1531,7 @@ function renderSummary(){
           h('div', { class: 't1' }, h('b', { text: g.name || '(ไม่มีชื่อ)' }), h('span', { class: 'mono muted', text: g.sku || g.key })),
           h('div', { class: 'exps' }, exps.map(([e, qn]) => h('span', { class: 'chip', style: 'cursor:inherit' }, h('span', { text: fmtExp(e) }), h('b', { text: num(qn) }), pill(e)))),
           h('div', { class: 't2', text: `${g.n} ครั้ง` + (g.locs.size ? ' · ' + [...g.locs].join(', ') : '') + (g.sku ? '' : ' · ยังไม่มี SKU ในฐานข้อมูล') })),
-        h('div', { style: 'text-align:right' }, h('div', { class: 'qty', text: num(g.total) }), jqLine(g))),
+        h('div', { style: 'text-align:right' }, h('div', { class: 'jq', style: 'margin:0', text: 'จำนวนนับได้' }), h('div', { class: 'qty', text: num(g.total) }), jqLine(g))),
       isOpen ? h('div', { class: 'detail' }, h('div', { class: 'tbl' }, h('table', {},
         h('thead', {}, h('tr', {}, ['ตำแหน่ง', 'EXP', 'ล็อต', 'จำนวน', 'คนนับ', 'เวลา', 'JST ตอนนับ', ...(isAdmin() ? [''] : [])].map(t => h('th', { text: t })))),
         h('tbody', {}, g.entries.slice().sort((a, b) => a.at - b.at).map(c => h('tr', { class: c.void ? 'void' : '' },
@@ -1582,10 +1582,10 @@ const lastCount = g => g.entries.filter(c => !c.void).reduce((a, c) => (!a || c.
 function jqLine(g){
   if (!g.sku) return null;
   const L = lastCount(g);
-  if (L && typeof L.jq === 'number') return h('div', { class: 'jq', title: 'สต๊อก JST (สินค้าคงคลัง) ตอนนับครั้งสุดท้าย ' + fmtTime(L.jqAt || L.at), text: 'JST ' + num(L.jq) });
+  if (L && typeof L.jq === 'number') return h('div', { class: 'jq', title: 'สต๊อก JST (สินค้าคงคลัง) ตอนนับครั้งสุดท้าย ' + fmtTime(L.jqAt || L.at), text: 'จำนวนใน JST ' + num(L.jq) });
   if (L && L.jq === null) return h('div', { class: 'jq', text: 'ไม่พบใน JST' });
   // never the live JST stock here (user's rule): a count saved before JST was recorded with it has no number to compare with
-  return h('div', { class: 'jq', title: 'นับก่อนระบบเก็บยอด JST ตอนนับ', text: 'JST ตอนนับ –' });
+  return h('div', { class: 'jq', title: 'นับก่อนระบบเก็บยอด JST ตอนนับ', text: 'จำนวนใน JST –' });
 }
 async function loadJq(skus){
   if (JQ.busy || JQ.off || !S.pin) return;
@@ -3208,7 +3208,7 @@ async function loadProducts(){
 // 23 พ.ย.: a phone that keeps the app open (or added to the home screen) went on using an old copy of this page after an update.
 // The page now looks at the published copy every few minutes; a newer build → reload when nobody is in the middle of something,
 // otherwise a bar at the top to tap.
-const PAGE_BUILD = '2026-12-21.1', PAGE_AT = '21 ธ.ค. 17:25';
+const PAGE_BUILD = '2026-12-21.2', PAGE_AT = '21 ธ.ค. 17:30';
 let newBuild = '', newAt = '', buildAsked = false;
 const reloadBuild = () => location.replace(location.pathname + '?v=' + encodeURIComponent(newBuild));
 async function checkPageBuild(){
