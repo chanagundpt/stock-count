@@ -523,11 +523,28 @@ label.ghost.ho-photo{justify-content:center}
   .ptable td:nth-child(3){text-align:right;font-size:12px}
   .ptable td:nth-child(4){grid-column:2/-1}
 }
-@media (max-width:380px){
+@media (max-width:520px){
   .exps .chip{flex-wrap:wrap;gap:2px 6px;border-radius:14px}
+}
+@media (max-width:380px){
   .sku .detail tr{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:345px){.ho-range{grid-template-columns:minmax(0,1fr)}}
+/* 22 ธ.ค. (ผู้ใช้สั่ง): หัวข้อกับค่าในตารางอยู่กึ่งกลางแนวเดียวกันทุกคอลัมน์ (ชื่อคนชิดซ้าย) */
+.sku .detail td{font-family:var(--f-body);font-variant-numeric:tabular-nums} /* ฟอนต์เดียวทั้งแถว ตัวหนังสืออยู่ระดับเดียวกัน */
+.item .exps + .t2{margin-top:4px}
+#expHead:not(:empty){margin-bottom:8px}
+@media (min-width:521px){
+  .tbl th:not(.nm),.tbl td:not(.nm){text-align:center;vertical-align:middle}
+}
+@media (min-width:521px) and (max-width:1279px){.sku .detail th,.sku .detail td{padding-inline:3px;font-size:13.5px}}
+@media (min-width:1280px){
+  /* คอลัมน์กว้างเท่ากันทุกสินค้า ตารางของแต่ละสินค้าจึงตรงกันทั้งหน้า */
+  .sku .detail table{table-layout:fixed}
+  .sku .detail th,.sku .detail td{white-space:normal;overflow-wrap:anywhere}
+  .sku .detail th:nth-child(8){width:190px}
+  .sku .detail td:nth-child(8){white-space:nowrap}
+}
 </style>
 </head>
 <body>
@@ -3222,7 +3239,7 @@ function hoPrint(h, ps, imgs){
   if (!w) { toast('เบราว์เซอร์บล็อกหน้าต่างใหม่ — อนุญาตป๊อปอัปแล้วลองอีกครั้ง'); return; }
   w.document.write(`<!doctype html><html lang="th"><head><meta charset="utf-8"><title>ใบส่งมอบพัสดุ ${esc(h.carrier)} ${esc(hoTime(h.closedAt))}</title>
     <style>body{font-family:"IBM Plex Sans Thai","Leelawadee UI",sans-serif;margin:24px;color:#111;font-size:13px}h1{font-size:20px;margin:0 0 4px}
-    .g{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;margin:12px 0}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:4px 6px;text-align:left}
+    .g{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;margin:12px 0}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:4px 6px;text-align:center}
     .p{display:flex;gap:16px;margin:12px 0;align-items:flex-start}.p img{max-width:48%;max-height:260px;border:1px solid #ccc}.m{font-family:Consolas,monospace}</style></head><body>
     <h1>ใบส่งมอบพัสดุให้ขนส่ง — 2NK</h1><div>เลขที่ ${esc(h.id)}</div>
     <div class="g"><div>ขนส่ง: <b>${esc(h.carrier)}</b></div><div>จำนวน: <b>${ps.length} กล่อง</b></div>
@@ -3297,7 +3314,7 @@ async function loadProducts(){
 // 23 พ.ย.: a phone that keeps the app open (or added to the home screen) went on using an old copy of this page after an update.
 // The page now looks at the published copy every few minutes; a newer build → reload when nobody is in the middle of something,
 // otherwise a bar at the top to tap.
-const PAGE_BUILD = '2026-12-22.2', PAGE_AT = '22 ธ.ค. 16:52';
+const PAGE_BUILD = '2026-12-22.3', PAGE_AT = '22 ธ.ค. 16:59';
 let newBuild = '', newAt = '', buildAsked = false;
 const reloadBuild = () => location.replace(location.pathname + '?v=' + encodeURIComponent(newBuild));
 async function checkPageBuild(){
