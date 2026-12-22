@@ -1612,13 +1612,13 @@ function renderSummary(){
         h('div', { style: 'text-align:right' }, h('div', { class: 'jq', style: 'margin:0', text: 'จำนวนนับได้' }), h('div', { class: 'qty', text: num(g.total) }), jqLine(g))),
       isOpen ? h('div', { class: 'detail' }, h('div', { class: 'tbl' }, h('table', {},
         h('thead', {}, h('tr', {}, ['ตำแหน่ง', 'EXP', 'ล็อต', 'จำนวน', 'คนนับ', 'เวลา', 'JST ตอนนับ', ...(isAdmin() ? [''] : [])].map(t => h('th', { text: t })))),
-        h('tbody', {}, g.entries.slice().sort((a, b) => a.at - b.at).map(c => h('tr', { class: c.void ? 'void' : '' },
+        h('tbody', {}, g.entries.filter(c => !c.void).sort((a, b) => a.at - b.at).map(c => h('tr', {},
           h('td', { class: 'mono', text: c.loc || '–' }), h('td', { text: fmtExp(c.exp) }), h('td', { class: 'mono', text: c.lot || '–' }),
-          h('td', { class: 'n', title: c.edited || '', text: num(c.qty) + (c.edited ? ' ✎' : '') }), h('td', { text: c.by || '–' }), h('td', { text: fmtTime(c.at) + (c.void ? ' (ยกเลิก)' : '') }),
+          h('td', { class: 'n', title: c.edited || '', text: num(c.qty) + (c.edited ? ' ✎' : '') }), h('td', { text: c.by || '–' }), h('td', { text: fmtTime(c.at) }),
           // JST "สินค้าคงคลัง" saved with this count (and when it was read, if not at the same moment)
           h('td', { class: 'n', text: typeof c.jq === 'number' ? num(c.jq) + (c.jqAt && Math.abs(c.jqAt - c.at) > 10 * 60e3 ? ' (ดึง ' + fmtTime(c.jqAt) + ')' : '')
             : c.jq === null ? 'ไม่พบใน JST' : 'ไม่ได้เก็บ' }),
-          isAdmin() ? h('td', {}, c.void ? null : h('button', { type: 'button', class: 'ghost', text: '✏️ แก้ไข', onclick: () => openCountEdit(c) })) : null)))))) : null));
+          isAdmin() ? h('td', {}, h('button', { type: 'button', class: 'ghost', text: '✏️ แก้ไข', onclick: () => openCountEdit(c) }), ' ', h('button', { type: 'button', class: 'ghost danger', text: '🗑 ลบ', onclick: () => deleteCount(c) })) : null)))))) : null));
   }
   // phones show each row as a card: the column names go beside the values (CSS attr(data-l))
   wrap.querySelectorAll('.detail table').forEach(t => { const th = [...t.querySelectorAll('th')].map(x => x.textContent); t.querySelectorAll('tbody tr').forEach(tr => [...tr.children].forEach((td, i) => { td.dataset.l = th[i] || ''; })); });
@@ -1626,6 +1626,15 @@ function renderSummary(){
 }
 // 21 ธ.ค. (ผู้ใช้สั่ง): ผู้ดูแลระบบแก้รายการนับที่คีย์ผิด (จำนวน / EXP / ตำแหน่ง / ล็อต) — เซิร์ฟเวอร์เก็บประวัติการแก้ไขในชีต Counts
 const isAdmin = () => !!(S.me && S.me.role === 'admin');
+// 22 ธ.ค. (ผู้ใช้สั่ง): ลบการนับที่คีย์ผิดออกจากสรุปยอด — ในชีต Counts แค่ติ๊ก void จึงกู้คืนได้
+async function deleteCount(c){
+  if (!await confirmBox('🗑 ลบรายการนับนี้?', `${nameOf(c) || c.sku}\nจำนวน ${num(c.qty)} · EXP ${fmtExp(c.exp)}\nนับโดย ${c.by || '–'} เมื่อ ${fmtTime(c.at)}\n\nยอดนี้จะถูกหักออกจากสรุปยอดและ Excel ถ้าสแกนนับใหม่จะเพิ่มได้ตามปกติ`, 'ลบ', true)) return;
+  try {
+    await run('voidCount', c.id, myName(), S.pin);
+    const cur = S.counts.find(x => x.id === c.id); if (cur) cur.void = true; // a poll may have replaced c while the box was open
+    render(); toast('ลบแล้ว ยอดรวมถูกหักออก');
+  } catch (e) { toast(errMsg(e)); }
+}
 function openCountEdit(c){
   const md = openModal(`<div class="modal-head">✏️ แก้ไขรายการนับ</div><div class="modal-body">
     <div class="muted" style="font-size:13px">${esc(c.name || c.sku)} · นับโดย ${esc(c.by || '–')} เมื่อ ${esc(fmtTime(c.at))}</div>
@@ -3288,7 +3297,7 @@ async function loadProducts(){
 // 23 พ.ย.: a phone that keeps the app open (or added to the home screen) went on using an old copy of this page after an update.
 // The page now looks at the published copy every few minutes; a newer build → reload when nobody is in the middle of something,
 // otherwise a bar at the top to tap.
-const PAGE_BUILD = '2026-12-22.1', PAGE_AT = '22 ธ.ค. 12:10';
+const PAGE_BUILD = '2026-12-22.2', PAGE_AT = '22 ธ.ค. 16:52';
 let newBuild = '', newAt = '', buildAsked = false;
 const reloadBuild = () => location.replace(location.pathname + '?v=' + encodeURIComponent(newBuild));
 async function checkPageBuild(){
