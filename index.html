@@ -475,6 +475,59 @@ html.dark nav.tabs button[aria-current=page] svg{color:#D45A22}
   @keyframes mo-toast{from{transform:translate(-50%,24px);opacity:0;filter:blur(8px)}}
   html.mo-theme,html.mo-theme body,html.mo-theme .list,html.mo-theme .card,html.mo-theme .kpi,html.mo-theme header.top,html.mo-theme nav.tabs,html.mo-theme input{transition:background-color .4s,color .4s,border-color .4s}
 }
+/* ===== 22 ธ.ค. จัดสเกลมือถือทุกหน้า (ผู้ใช้สั่ง: การ์ดทับกัน) ===== */
+/* iPhone ไม่ยอมย่อช่องวันที่แบบเดิม สองช่องจึงล้นทับกันในหน้ารายงาน */
+.ho-range{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ho-range input{-webkit-appearance:none;appearance:none;display:block;max-width:100%;min-height:46px;text-align:left}
+.ho-range input::-webkit-date-and-time-value{text-align:left}
+.sku .t1{display:flex;gap:0 8px;align-items:baseline;flex-wrap:wrap}
+.sku .t2{font-size:13px;color:var(--muted);overflow-wrap:anywhere;margin-top:4px}
+.sku .qty{font-family:var(--f-mono);font-weight:600;font-size:18px;white-space:nowrap}
+.item .chip,.sku .chip{max-width:100%}
+.sync,.verline{text-wrap:balance}
+.kpi[data-act] .l::after{content:'\00a0›'}
+.modal .grid2{align-items:end}
+label.ghost.ho-photo{justify-content:center}
+@media (max-width:999px){
+  header.top{margin-inline:-16px;padding-inline:16px}
+  .logo{flex:none}
+  .roundchip{flex:0 1 auto;min-width:0;max-width:none}
+  .roundchip + .themebtn{flex:none}
+  .avatar{flex:none}
+  body.v-ho #themeBtn,body.ho-only #themeBtn{margin-left:auto}
+  body.v-ho #meBtn,body.ho-only #meBtn{margin-left:0!important}
+  nav.tabs button{white-space:nowrap}
+}
+@media (max-width:520px){
+  .logo .lg-main{display:none}
+  .ho-fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ho-fgrid > :last-child{grid-column:1/-1}
+  .ho-fgrid .field,.ho-range .field{min-width:0}
+  .ho-kpis5{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ho-kpis5 > :first-child{grid-column:1/-1}
+  nav.tabs button{font-size:clamp(9.5px,2.9vw,12px);letter-spacing:-.01em}
+  /* รายละเอียดการนับ: ตารางกว้างเกินจอ → การ์ดต่อครั้งที่นับ หัวข้ออยู่ซ้าย ค่าอยู่ขวา */
+  .sku .detail .tbl{overflow:visible}
+  .sku .detail table,.sku .detail tbody{display:block}
+  .sku .detail thead{display:none}
+  .sku .detail tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 14px;padding:10px 12px;margin-top:8px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+  .sku .detail td{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border:0;white-space:normal;text-align:right;overflow-wrap:anywhere;min-width:0}
+  .sku .detail td::before{content:attr(data-l);color:var(--muted);font-family:var(--f-body);font-weight:400;text-align:left;white-space:nowrap}
+  .sku .detail td:last-child{grid-column:1/-1;justify-content:flex-end}
+}
+@media (max-width:520px){
+  .ptable,.ptable tbody{display:block}
+  .ptable thead{display:none}
+  .ptable tr{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:2px 8px;padding:8px 0;border-bottom:1px solid var(--line)}
+  .ptable td{padding:0;border:0;white-space:normal;overflow-wrap:anywhere}
+  .ptable td:nth-child(3){text-align:right;font-size:12px}
+  .ptable td:nth-child(4){grid-column:2/-1}
+}
+@media (max-width:380px){
+  .exps .chip{flex-wrap:wrap;gap:2px 6px;border-radius:14px}
+  .sku .detail tr{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:345px){.ho-range{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -977,7 +1030,7 @@ function renderHeader(){
   if (S.ready && (!r || r.status !== 'open') && S.view === 'count')
     n.append(h('div', { class: 'notice' }, 'ตอนนี้ไม่มีรอบนับที่เปิดอยู่', h('div', {}, h('button', { class: 'ghost', type: 'button', onclick: () => setView('rounds'), text: 'ไปเปิดรอบนับ' }))));
   $('#save').disabled = !S.ready || !r || r.status !== 'open';
-  $('#sync').textContent = S.syncedAt ? `สินค้าในฐานข้อมูล ${num(S.products.length)} รายการ · ` + (S.stale ? `ข้อมูลเมื่อ ${fmtTime(S.syncedAt)} — กำลังอัปเดตล่าสุด…` : `อัปเดต ${new Date(S.syncedAt).toLocaleTimeString('th-TH')}`) + (S.productSync ? ` · ซิงก์จาก JST ${fmtTime(S.productSync.at)}` : '') + (S.version ? ` · เซิร์ฟเวอร์ ${S.version}` : '') : '';
+  $('#sync').textContent = S.syncedAt ? `สินค้าในฐานข้อมูล ${num(S.products.length)} รายการ · ` + (S.stale ? `ข้อมูลเมื่อ ${fmtTime(S.syncedAt)} — กำลังอัปเดตล่าสุด…` : `อัปเดต ${new Date(S.syncedAt).toLocaleTimeString('th-TH')}`) + (S.productSync ? ` · ซิงก์จาก JST ${fmtTime(S.productSync.at)}` : '') + (S.version ? ` · เซิร์ฟเวอร์ ${S.version.replace(/-/g, '\u2011')}` : '') : '';
 }
 
 // ---------- count: find & select product ----------
@@ -1567,6 +1620,8 @@ function renderSummary(){
             : c.jq === null ? 'ไม่พบใน JST' : 'ไม่ได้เก็บ' }),
           isAdmin() ? h('td', {}, c.void ? null : h('button', { type: 'button', class: 'ghost', text: '✏️ แก้ไข', onclick: () => openCountEdit(c) })) : null)))))) : null));
   }
+  // phones show each row as a card: the column names go beside the values (CSS attr(data-l))
+  wrap.querySelectorAll('.detail table').forEach(t => { const th = [...t.querySelectorAll('th')].map(x => x.textContent); t.querySelectorAll('tbody tr').forEach(tr => [...tr.children].forEach((td, i) => { td.dataset.l = th[i] || ''; })); });
   box.append(wrap);
 }
 // 21 ธ.ค. (ผู้ใช้สั่ง): ผู้ดูแลระบบแก้รายการนับที่คีย์ผิด (จำนวน / EXP / ตำแหน่ง / ล็อต) — เซิร์ฟเวอร์เก็บประวัติการแก้ไขในชีต Counts
@@ -3133,7 +3188,7 @@ async function hoDetail(id){
       ${h.note ? `<div style="grid-column:1/-1"><span class="muted">หมายเหตุ</span><b>${esc(h.note)}</b></div>` : ''}</div>
     <div class="ho-proof"><figure><figcaption>รูปถ่าย${(h.photoCount || 0) > 1 ? ` (${h.photoCount} รูป)` : ''}</figcaption><div class="ho-pics" id="hoDetPhotos"></div><span class="muted" id="hoDetPhotoT">${h.hasPhoto ? 'กำลังโหลดรูป…' : 'ไม่มี'}</span></figure>
       <figure><figcaption>ลายเซ็นคนรถ</figcaption><img id="hoDetSign" alt="ลายเซ็นคนรถ" hidden class="sig"><span class="muted" id="hoDetSignT">${h.hasSign ? 'กำลังโหลด…' : 'ไม่มี'}</span></figure></div>
-    <div class="tbl"><table><thead><tr><th>#</th><th>เลขพัสดุ</th><th>สแกน</th><th>สถานะใน JST</th></tr></thead><tbody>` +
+    <div class="tbl"><table class="ptable"><thead><tr><th>#</th><th>เลขพัสดุ</th><th>สแกน</th><th>สถานะใน JST</th></tr></thead><tbody>` +
     ps.map((p, i) => `<tr><td class="n">${i + 1}</td><td class="mono">${esc(p.tracking)}</td><td>${hoTime(p.at)}<br><span class="muted">${esc(p.by)}</span></td>
       <td>${hoJstPill(p)}${p.jstText && p.jst !== 'missing' ? `<br><span class="muted">${esc(p.jstText)}${p.jstCarrier ? ' · ' + esc(p.jstCarrier) : ''}</span>` : ''}${p.follow ? `<br>📝 ${esc(p.follow)}` : ''}</td></tr>`).join('') +
     `</tbody></table></div>`;
@@ -3233,7 +3288,7 @@ async function loadProducts(){
 // 23 พ.ย.: a phone that keeps the app open (or added to the home screen) went on using an old copy of this page after an update.
 // The page now looks at the published copy every few minutes; a newer build → reload when nobody is in the middle of something,
 // otherwise a bar at the top to tap.
-const PAGE_BUILD = '2026-12-21.6', PAGE_AT = '21 ธ.ค. 17:50';
+const PAGE_BUILD = '2026-12-22.1', PAGE_AT = '22 ธ.ค. 12:10';
 let newBuild = '', newAt = '', buildAsked = false;
 const reloadBuild = () => location.replace(location.pathname + '?v=' + encodeURIComponent(newBuild));
 async function checkPageBuild(){
