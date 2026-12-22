@@ -296,7 +296,7 @@ canvas.ho-sign{width:100%;height:170px;border:1.5px dashed var(--line);border-ra
 .ho-proof img{width:100%;max-height:260px;object-fit:contain;border-radius:8px;border:1px solid var(--line);background:#fff}
 .ho-kpis{grid-template-columns:repeat(3,1fr)}
 .ho-kpis4{grid-template-columns:repeat(4,1fr)}
-.ho-kpis5{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
+.ho-kpis5{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}
 @media (max-width:420px){.ho-kpis5{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:420px){.ho-kpis4{grid-template-columns:repeat(2,1fr)}}
 .ho-tabs{margin-bottom:12px;width:100%}
@@ -404,6 +404,7 @@ body.v-ho:not(.ho-only) #meBtn{margin-left:0}
 /* เมนู: กระจกฝ้าสีคาราเมล ตัวหนังสือครีม แคปซูลสีนวลเลื่อนตามรายการที่เลือก */
 nav.tabs{background:var(--side-bg);-webkit-backdrop-filter:blur(28px) saturate(170%);backdrop-filter:blur(28px) saturate(170%);border-top:1px solid rgba(255,255,255,.18)}
 nav.tabs .in{position:relative;padding:4px}
+@media (max-width:999px){nav.tabs .side-only{display:none}}
 nav.tabs button{color:var(--side-muted);position:relative;z-index:1;border-radius:16px}
 nav.tabs button[aria-current=page]{color:var(--ink)}
 html.dark nav.tabs button[aria-current=page]{color:#2A1B13}
@@ -414,9 +415,8 @@ html.dark nav.tabs button[aria-current=page] svg{color:#D45A22}
 /* PC: เมนูเป็นการ์ดลอยด้านซ้าย เนื้อหาใช้ความกว้างจอ (ผู้ใช้สั่ง: เปิดด้วย PC ให้ใช้พื้นที่กว้างกว่านี้) */
 @media (min-width:1000px){
   body{font-size:16px}
-  .wrap{max-width:none;margin:0;padding:0 40px 40px 280px}
-  .wrap > *{max-width:1500px}
-  body.ho-only .wrap,body.locked .wrap{padding-left:40px}
+  .wrap{max-width:none;margin:0;padding:0 30px 40px 280px} /* เมนูจบที่ 250px → ช่องว่างซ้าย = ขวา = 30px */
+  body.ho-only .wrap,body.locked .wrap{padding-left:30px}
   nav.tabs{left:14px;top:14px;bottom:14px;right:auto;width:236px;border-radius:24px;border:1px solid rgba(255,255,255,.22);padding:14px 10px;display:block;overflow-y:auto;box-shadow:0 30px 60px -30px rgba(60,30,10,.55)}
   nav.tabs{padding-top:96px}
   nav.tabs .in{display:flex;flex-direction:column;justify-content:space-evenly;height:100%;min-height:330px;max-width:none}
@@ -426,26 +426,20 @@ html.dark nav.tabs button[aria-current=page] svg{color:#D45A22}
   body:not(.locked):not(.ho-only) header.top .logo img{height:34px;filter:brightness(0) invert(.96)}
   body:not(.locked):not(.ho-only) header.top .logo span{color:var(--side-ink);font-size:11.5px}
   /* ผู้ใช้สั่ง: ชิปรอบนับ / บรรทัดซิงก์ / ปุ่มธีม / บัญชี อยู่ท้ายแถบเมนูซ้าย แทนแถบบน */
-  body:not(.locked):not(.ho-only) nav.tabs{padding-bottom:196px}
+  body:not(.locked):not(.ho-only) nav.tabs{padding-bottom:142px}
   body:not(.locked):not(.ho-only) header.top{position:static;padding:0;margin:0;border:0;min-height:0;background:none}
   body:not(.locked):not(.ho-only) .wrap{padding-top:22px}
-  body:not(.locked):not(.ho-only) #roundChip{position:fixed;z-index:12;left:30px;bottom:136px;width:204px;max-width:none;margin:0;padding:7px 12px;font-size:13px;white-space:normal;text-align:center;line-height:1.35}
-  body:not(.locked):not(.ho-only) #sync{position:fixed;z-index:12;left:30px;bottom:80px;width:204px;margin:0;font-size:11px;line-height:1.45;text-align:center;color:var(--side-muted)}
-  /* ผู้ใช้สั่ง: ปุ่มบัญชีเป็นหมวด "จัดการบัญชีผู้ใช้" ท้ายเมนู + ปุ่มธีมข้างๆ */
-  body:not(.locked):not(.ho-only) #themeBtn,body:not(.locked):not(.ho-only) #meBtn{position:fixed;z-index:12;bottom:26px;height:44px;margin:0}
-  body:not(.locked):not(.ho-only) #themeBtn{left:194px;width:44px;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.25)}
-  body:not(.locked):not(.ho-only) #meBtn{left:24px;width:162px;border-radius:16px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);
-    color:var(--side-ink);display:flex;align-items:center;gap:10px;padding:0 10px;font-size:14px;font-weight:600;text-align:left;line-height:1.2}
-  body:not(.locked):not(.ho-only) #meBtn .av{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent-2),var(--accent));color:#fff;font-size:13px}
-  body:not(.locked):not(.ho-only) #meBtn .lb{display:block}
-  body:not(.locked):not(.ho-only) #meBtn:hover{background:rgba(255,255,255,.18)}
+  body:not(.locked):not(.ho-only) #roundChip{position:fixed;z-index:12;left:30px;bottom:84px;width:204px;max-width:none;margin:0;padding:7px 12px;font-size:13px;white-space:normal;text-align:center;line-height:1.35}
+  body:not(.locked):not(.ho-only) #sync{position:fixed;z-index:12;left:30px;bottom:28px;width:204px;margin:0;font-size:11px;line-height:1.45;text-align:center;color:var(--side-muted)}
+  /* 22 ธ.ค. (ผู้ใช้สั่ง): บัญชี + ธีม เป็นหัวข้อในเมนูใต้ รอบนับ แทนปุ่มท้ายแถบ */
+  body:not(.locked):not(.ho-only) #themeBtn,body:not(.locked):not(.ho-only) #meBtn{display:none}
+  nav.tabs button.side-only:hover{background:rgba(255,255,255,.10)}
   /* backdrop-filter would make the fixed logo position itself inside the header */
   body:not(.locked):not(.ho-only) header.top{-webkit-backdrop-filter:none;backdrop-filter:none}
-  nav.tabs button{flex:1 1 0;max-height:72px;min-height:48px;flex-direction:row;justify-content:flex-start;gap:14px;padding:0 18px;font-size:15.5px;text-align:left}
+  nav.tabs button{flex:1 1 0;max-height:72px;min-height:40px;flex-direction:row;justify-content:flex-start;gap:14px;padding:0 18px;font-size:15.5px;text-align:left}
   nav.tabs button svg{width:22px;height:22px;flex:none}
   #toast{bottom:28px;left:calc(50% + 125px)}
   .modal-card.wide{max-width:960px}
-  form#countForm{max-width:880px}
   .kpi .v{font-size:26px}
   .kpi .l{font-size:13.5px}
   table{font-size:14.5px}
@@ -753,6 +747,8 @@ label.ghost.ho-photo{justify-content:center}
   <button type="button" data-v="jst"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V8l9-5 9 5v13"/><path d="M7 21v-8h10v8M7 17h10"/></svg>สต๊อก JST</button>
   <button type="button" data-v="exp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>หมดอายุ</button>
   <button type="button" data-v="rounds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>รอบนับ</button>
+  <button type="button" class="side-only" data-go="meBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>จัดการบัญชีผู้ใช้</button>
+  <button type="button" class="side-only" data-go="themeBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg><span id="themeLb">ธีมมืด</span></button>
 </div></nav>
 
 <script async src="https://cdn.jsdelivr.net/npm/zxing-wasm@2.2.4/dist/iife/reader/index.js"></script>
@@ -968,7 +964,7 @@ function setView(v){
   MO.kick();
   window.scrollTo(0, 0);
 }
-document.querySelectorAll('nav.tabs button').forEach(b => b.addEventListener('click', () => setView(b.dataset.v)));
+document.querySelectorAll('nav.tabs button').forEach(b => b.addEventListener('click', () => b.dataset.v ? setView(b.dataset.v) : $('#' + b.dataset.go).click()));
 
 // ---------- 21 ธ.ค.: ธีมสว่าง/มืด + แคปซูลเมนูที่เลื่อนตาม + โมชัน (ผู้ใช้สั่ง) ----------
 function navPill(){
@@ -980,6 +976,7 @@ function navPill(){
 }
 addEventListener('resize', navPill);
 function paintThemeBtn(){
+  $('#themeLb').textContent = document.documentElement.classList.contains('dark') ? 'ธีมสว่าง' : 'ธีมมืด';
   const dark = document.documentElement.classList.contains('dark');
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#19110C' : '#F5EDE5';
 }
@@ -3314,7 +3311,7 @@ async function loadProducts(){
 // 23 พ.ย.: a phone that keeps the app open (or added to the home screen) went on using an old copy of this page after an update.
 // The page now looks at the published copy every few minutes; a newer build → reload when nobody is in the middle of something,
 // otherwise a bar at the top to tap.
-const PAGE_BUILD = '2026-12-22.3', PAGE_AT = '22 ธ.ค. 16:59';
+const PAGE_BUILD = '2026-12-22.4', PAGE_AT = '22 ธ.ค. 17:21';
 let newBuild = '', newAt = '', buildAsked = false;
 const reloadBuild = () => location.replace(location.pathname + '?v=' + encodeURIComponent(newBuild));
 async function checkPageBuild(){
