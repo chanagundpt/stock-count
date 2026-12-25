@@ -620,6 +620,7 @@ label.ghost.ho-photo{justify-content:center}
         <button type="button" data-f="all" aria-pressed="true">ทั้งหมด</button>
         <button type="button" data-f="near" aria-pressed="false">≤180 วัน</button>
         <button type="button" data-f="expired" aria-pressed="false">หมดอายุ</button>
+        <button type="button" data-f="miss" aria-pressed="false" id="missBtn">ยังไม่ได้นับ</button>
       </div>
     </div>
     <div class="toolbar">
@@ -1112,6 +1113,7 @@ async function loadSnap(force){
       r.data.split('\n').forEach(line => { const [sku, qty, bc] = line.split('\t'); if (!sku) return; const v = { qty: Number(qty) || 0, at: r.at }; m.set(sku, v); if (bc && !m.has('#' + bc)) m.set('#' + bc, v); });
       SNAP.map = m; SNAP.ver = SNAP.at = r.at;
       if (S.view === 'count' && S.sel) renderProd();
+      if (S.view === 'sum') renderSummary();
     }
     if (r.stale && !SNAP.building && Date.now() - SNAP.builtAt > 60e3) {
       SNAP.building = true; SNAP.builtAt = Date.now();
@@ -1159,7 +1161,7 @@ function renderProd(){
   const rows = countsFor(sel.key);
   const total = rows.reduce((a, c) => a + c.qty, 0);
   const byExp = new Map();
-  for (const c of rows) byExp.set(c.exp, (byExp.get(c.exp) || 0) + c.qty);
+  for (const c of rows) if (c.qty) byExp.set(c.exp, (byExp.get(c.exp) || 0) + c.qty);
   const locs = [...new Set(rows.map(c => c.loc).filter(Boolean))];
   box.append(h('div', { class: 'prod' + (sel.isNew ? ' new' : '') },
     h('div', { class: 'top' },
@@ -1541,10 +1543,13 @@ $('#countForm').addEventListener('submit', async e => {
   if (!me) hard.push('ใส่ชื่อผู้นับ');
   if (!sel) hard.push('สแกนบาร์โค้ด หรือค้นหาแล้วเลือกสินค้า');
   if (sel && sel.isNew && !newName) hard.push('ใส่ชื่อสินค้าใหม่ เพื่อให้หัวหน้าตรวจได้ว่าเป็นตัวไหน');
-  if (!Number.isInteger(qty) || qty <= 0) hard.push('ใส่จำนวนเป็นตัวเลขมากกว่า 0');
+  const zero = $('#qty').value.trim() !== '' && qty === 0;
+  if (!zero && (!Number.isInteger(qty) || qty <= 0)) hard.push('ใส่จำนวนเป็นตัวเลข (ของหมดจริงใส่ 0)');
+  if (zero && sel && sel.isNew) hard.push('สินค้าใหม่ใส่จำนวน 0 ไม่ได้');
   let exp = '';
-  if (!$('#noexp').checked) { const p = parseExp($('#exp').value); if (!p.ok || !p.v) hard.push('ใส่วันหมดอายุให้ครบ DD/MM/YYYY หรือติ๊ก "ไม่มีวันหมดอายุบนสินค้า"'); else exp = p.v; }
+  if (!zero && !$('#noexp').checked) { const p = parseExp($('#exp').value); if (!p.ok || !p.v) hard.push('ใส่วันหมดอายุให้ครบ DD/MM/YYYY หรือติ๊ก "ไม่มีวันหมดอายุบนสินค้า"'); else exp = p.v; }
   if (hard.length) { showWarn(hard, 'bad', 'ยังบันทึกไม่ได้'); return; }
+  if (zero) { if (await saveZero(sel)) { $('#warn').replaceChildren(); ['qty', 'exp', 'lot'].forEach(i => { $('#' + i).value = ''; }); $('#noexp').checked = false; S.sel = null; updateExpMsg(); render(); $('#code').focus(); } return; }
   const soft = [];
   if (S.counts.some(c => !c.void && canon(c) === sel.key && c.loc === loc && c.exp === exp && c.qty === qty && Date.now() - c.at < 10 * 60e3))
     soft.push(`มีคนบันทึกสินค้านี้จำนวน ${qty}` + (loc ? ` ที่ ${loc}` : '') + ' วันหมดอายุเดียวกันไปแล้วใน 10 นาทีนี้ ระวังนับซ้ำ');
@@ -1592,10 +1597,44 @@ function groups(){
     g.entries.push(c);
     if (c.void) continue;
     g.total += c.qty; g.n++; if (c.loc) g.locs.add(c.loc); g.people.add(c.by);
-    g.exps.set(c.exp, (g.exps.get(c.exp) || 0) + c.qty);
+    if (c.qty) g.exps.set(c.exp, (g.exps.get(c.exp) || 0) + c.qty); // "ของหมด" (0) has no EXP
   }
   for (const g of m.values()) g.worst = Math.min(...[...g.exps.keys()].map(daysLeft), Infinity);
   return [...m.values()].filter(g => g.n > 0);
+}
+// 25 ธ.ค. (ผู้ใช้สั่ง): สินค้าที่หมดจริงไม่มีของให้สแกน แต่ JST ยังมียอด → ไม่ให้ตกหล่นจากการปรับสต๊อก
+/** SKUs JST still has stock of (> 0) that nobody counted in this round, most stock first */
+function missing(){
+  const done = new Set();
+  for (const c of S.counts) if (!c.void) { done.add(c.sku); done.add(canon(c)); }
+  const out = [];
+  for (const [sku, v] of SNAP.map) if (sku[0] !== '#' && v.qty > 0 && !done.has(sku)) { const p = productOf({ sku }); out.push({ key: sku, sku, name: p ? p.name : '', barcode: p ? p.barcodes[0] || '' : '', qty: v.qty }); }
+  return out.sort((a, b) => b.qty - a.qty);
+}
+async function saveZero(p){
+  const r = curRound(), sn = snapOf(p);
+  if (!await confirmBox('ยืนยันว่าของหมด (0 ชิ้น)?', `${p.name || p.sku}` + (sn ? `\nJST ยังมี ${num(sn.qty)} ชิ้น` : '') + '\n\nเดินเช็กที่ชั้น จุดพัก และตึกอื่นแล้ว ไม่มีสินค้าจริง\nถ้าเจอของทีหลัง สแกนนับเพิ่มได้ตามปกติ', 'ยืนยันของหมด', false)) return false;
+  try {
+    const saved = await run('addCount', { round: r.id, sku: p.sku || p.key, barcode: p.barcode, name: p.name, qty: 0, exp: '', lot: '', loc: '', counter: myName(),
+      jst: sn && Date.now() - sn.at < 10 * 60e3 ? { qty: sn.qty, at: sn.at } : null }, S.pin);
+    if (!S.counts.some(c => c.id === saved.id)) S.counts.push(saved);
+    toast('บันทึกแล้ว: ของหมด (0 ชิ้น)');
+    if (S.view === 'sum') renderSummary();
+    return true;
+  } catch (e) { toast(errMsg(e)); refresh(true); return false; }
+}
+function renderMissing(box, words){
+  const r = curRound();
+  if (r.status !== 'open') { box.append(h('div', { class: 'empty', text: 'รอบนี้ปิดแล้ว รายการนี้ใช้ยอด JST ปัจจุบัน จึงดูได้เฉพาะรอบที่เปิดอยู่' })); return; }
+  if (!SNAP.at) { box.append(h('div', { class: 'empty', text: 'กำลังดึงสต๊อก JST… ถ้ารอเกิน 1 นาที ให้ลองเปิดแท็บสต๊อก JST ว่าเชื่อมต่อได้ไหม' })); return; }
+  const all = missing(), list = all.filter(p => { const hay = [p.sku, p.name, p.barcode].join(' ').toLowerCase(); return words.every(w => hay.includes(w)); });
+  box.append(h('p', { class: 'hint', text: `JST ยังมียอด แต่รอบนี้ยังไม่มีใครนับ ${num(all.length)} SKU (ยอด JST ณ ${fmtTime(SNAP.at)}) · เช็กที่ชั้นก่อน ถ้าไม่มีของจริงให้กด "ของหมด"` }));
+  if (!list.length) { box.append(h('div', { class: 'empty', text: all.length ? 'ไม่พบรายการตามที่ค้นหา' : 'ครบแล้ว สินค้าที่ JST มียอดถูกนับหมดทุกตัว' })); return; }
+  box.append(h('div', { class: 'list' }, list.slice(0, 300).map(p => h('div', { class: 'item' },
+    h('div', { class: 'main' }, h('div', { class: 't1' }, h('b', { text: p.name || p.sku })), h('div', { class: 't2 mono', text: [p.sku, p.barcode].filter(Boolean).join(' · ') })),
+    h('div', { style: 'text-align:right' }, h('div', { class: 't2', text: 'JST มี' }), h('div', { class: 'qty', text: num(p.qty) })),
+    h('button', { type: 'button', class: 'ghost', text: 'ของหมด', onclick: () => saveZero(p) })))));
+  if (list.length > 300) box.append(h('p', { class: 'hint', text: `แสดง 300 จาก ${num(list.length)} รายการ พิมพ์ค้นหาเพื่อดูตัวอื่น` }));
 }
 function renderSummary(){
   const all = groups();
@@ -1612,6 +1651,7 @@ function renderSummary(){
   list.sort(S.filter === 'all' ? (a, b) => (a.name || a.key).localeCompare(b.name || b.key, 'th') : (a, b) => a.worst - b.worst);
   const box = $('#sumList'); box.replaceChildren();
   if (!S.ready || !curRound()) { box.append(h('div', { class: 'empty', text: 'เลือกหรือเปิดรอบนับในแท็บ "รอบนับ" ก่อน ยอดรวมของทุกคนจะแสดงที่นี่' })); return; }
+  if (S.filter === 'miss') { renderMissing(box, words); return; }
   if (!list.length) { box.append(h('div', { class: 'empty', text: all.length ? 'ไม่พบรายการตามที่ค้นหา' : 'รอบนี้ยังไม่มีการนับ เมื่อทีมเริ่มสแกน ยอดของทุกคนจะรวมกันที่นี่' })); return; }
   const wrap = h('div', { class: 'list' });
   for (const g of list) {
@@ -1621,7 +1661,7 @@ function renderSummary(){
       h('button', { type: 'button', class: 'head', 'aria-expanded': String(isOpen), onclick: () => { isOpen ? S.open.delete(g.key) : S.open.add(g.key); renderSummary(); } },
         h('div', { class: 'main', style: 'flex:1;min-width:0' },
           h('div', { class: 't1' }, h('b', { text: g.name || '(ไม่มีชื่อ)' }), h('span', { class: 'mono muted', text: g.sku || g.key })),
-          h('div', { class: 'exps' }, exps.map(([e, qn]) => h('span', { class: 'chip', style: 'cursor:inherit' }, h('span', { text: fmtExp(e) }), h('b', { text: num(qn) }), pill(e)))),
+          h('div', { class: 'exps' }, g.total ? null : h('span', { class: 'pill bad', text: 'ของหมด' }), exps.map(([e, qn]) => h('span', { class: 'chip', style: 'cursor:inherit' }, h('span', { text: fmtExp(e) }), h('b', { text: num(qn) }), pill(e)))),
           h('div', { class: 't2', text: `${g.n} ครั้ง` + (g.locs.size ? ' · ' + [...g.locs].join(', ') : '') + (g.sku ? '' : ' · ยังไม่มี SKU ในฐานข้อมูล') })),
         h('div', { style: 'text-align:right' }, h('div', { class: 'jq', style: 'margin:0', text: 'จำนวนนับได้' }), h('div', { class: 'qty', text: num(g.total) }), jqLine(g))),
       isOpen ? h('div', { class: 'detail' }, h('div', { class: 'tbl' }, h('table', {},
@@ -3311,7 +3351,7 @@ async function loadProducts(){
 // 23 พ.ย.: a phone that keeps the app open (or added to the home screen) went on using an old copy of this page after an update.
 // The page now looks at the published copy every few minutes; a newer build → reload when nobody is in the middle of something,
 // otherwise a bar at the top to tap.
-const PAGE_BUILD = '2026-12-22.4', PAGE_AT = '22 ธ.ค. 17:21';
+const PAGE_BUILD = '2026-12-25.1', PAGE_AT = '25 ธ.ค. 12:01';
 let newBuild = '', newAt = '', buildAsked = false;
 const reloadBuild = () => location.replace(location.pathname + '?v=' + encodeURIComponent(newBuild));
 async function checkPageBuild(){
@@ -3433,7 +3473,7 @@ async function startApp(init, snapAt){
   if (!timersOn) {
     timersOn = true;
     // 16 พ.ย.: on the handover tab only the handover data is polled (stock-count data was also read every 8 s by every phone there)
-    setInterval(() => { if (S.me && document.visibilityState === 'visible') { if (S.view === 'ho') hoPoll(); else { refresh(); if (S.view === 'count') loadSnap(false); } } }, POLL_MS);
+    setInterval(() => { if (S.me && document.visibilityState === 'visible') { if (S.view === 'ho') hoPoll(); else { refresh(); if (S.view === 'count' || S.view === 'sum') loadSnap(false); } } }, POLL_MS);
     setInterval(() => { if (S.me && document.visibilityState === 'visible') loadProducts(); }, 3 * 60e3); // picks up rows added to the Products sheet
     // 12 ธ.ค.: boxes still on the phone are sent whatever page is open
     setInterval(() => { if (S.me && !HO.pumping && HO.items.some(p => p.state === 'sending')) hoPump(); }, 10e3);
